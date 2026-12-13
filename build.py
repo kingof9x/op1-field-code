@@ -43,6 +43,30 @@ def engines():
     return [d for d in sorted(os.listdir(ROOT)) if os.path.isfile(os.path.join(ROOT, d, "recipe.json"))]
 
 
+def port_of(name):
+    """The engine's port.json: the folders laid beside open-field's headers, and the PC tests' extra sources."""
+    path = os.path.join(ROOT, name, "port.json")
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+
+def overlay(name, where):
+    """Lay the engine's include folders into `where` (open-field's module/, the one folder its build includes), the
+    first folder winning, as an include path searches. Answers the files laid, to be taken away after the build."""
+    laid = []
+    for folder in port_of(name).get("include", []):
+        top = os.path.join(OF, name, folder)
+        for base, _, files in os.walk(top):
+            for f in files:
+                rel = os.path.relpath(os.path.join(base, f), top)
+                dst = os.path.join(where, rel)
+                if os.path.exists(dst):
+                    continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(os.path.join(base, f), dst)
+                laid.append(dst)
+    return laid
+
+
 def pack(recipe, out, build_dir):
     run([sys.executable, "-I", "tools/pack_build.py", "build3", "--recipe", recipe,
          "--profile", PINS["profile"], "--out", out, "--build-dir", build_dir], OF)
@@ -67,7 +91,12 @@ def build(names):
         target = os.path.join(OUT, name + ".pack")
         if os.path.exists(target):
             os.remove(target)
-        pack(recipe, target, f"build-{name}")
+        laid = overlay(name, os.path.join(OF, "module"))
+        try:
+            pack(recipe, target, f"build-{name}")
+        finally:
+            for f in laid:
+                os.remove(f)
         print(f"built {target}: {os.path.getsize(target)} bytes", flush=True)
 
 
@@ -93,10 +122,13 @@ def test(names):
             continue
         exe = os.path.join(where, f"test_{name}")
         # The unit's compiler has 32-bit words as `long`; a PC's as `int`. Compile once the unit's way to catch a mix-up.
-        run(["g++", "-m32", "-fsyntax-only", "-w", "-DOP1F_HOST", "-D__INT32_TYPE__=long int", "-D__UINT32_TYPE__=long unsigned int",
-             "-I" + os.path.join(OF, "module"), "-I" + os.path.join(ROOT, "common"), os.path.join(ROOT, name, f"{name}.cpp")])
-        run(["g++", "-m32", "-O2", "-Wall", "-DOP1F_HOST", "-I" + os.path.join(OF, "module"), "-I" + os.path.join(ROOT, "common"),
-             source, "-o", exe])
+        port = port_of(name)
+        incs = ["-I" + os.path.join(OF, "module"), "-I" + os.path.join(ROOT, "common")] + \
+               ["-I" + os.path.join(ROOT, name, f) for f in port.get("include", []) if "freestanding" not in f]
+        extra = [os.path.join(ROOT, name, f) for f in port.get("host_sources", [])]
+        run(["g++", "-m32", "-std=gnu++11", "-ffreestanding", "-fsyntax-only", "-w", "-DOP1F_HOST", "-D__INT32_TYPE__=long int", "-D__UINT32_TYPE__=long unsigned int",
+             *incs, os.path.join(ROOT, name, f"{name}.cpp")])
+        run(["g++", "-m32", "-std=gnu++11", "-O2", "-Wall", "-DOP1F_HOST", *incs, source, *extra, "-o", exe])
         if subprocess.run([exe, where]).returncode:
             failed.append(name)
         for page in sorted(os.listdir(where)):

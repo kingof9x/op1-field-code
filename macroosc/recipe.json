@@ -1,0 +1,121 @@
+{
+  "about": "Macro Osc (etcetc000/open-xy-core-machines, machines/macroosc at v1.10.0, MIT) for the OP-1 Field: Mutable Instruments Braids' 47 synthesis models with FM, bit and rate reduction and drift, as a synth engine in the unit's engine list (shift and T1 on a synth sound). Eight values: model, timbre, color, fm depth on the knobs; fm ratio, bits, rate, drift with shift. Needs the base.",
+  "name": "macroosc",
+  "version": 1,
+  "interface": 1,
+  "build": "build_macroosc",
+  "sources": [
+    "macroosc/macroosc.cpp",
+    "macroosc/machine/optimized/chunk_math.cpp",
+    "macroosc/machine/optimized/packed_tables.cpp",
+    "macroosc/machine/optimized/macro_oscillator.cpp",
+    "macroosc/machine/optimized/analog_oscillator.cpp",
+    "macroosc/machine/optimized/digital_oscillator.cpp",
+    "macroosc/machine/optimized/resources.cpp",
+    "macroosc/machine/optimized/wave_compact.cpp",
+    "macroosc/machine/optimized/pitch_table.cpp",
+    "macroosc/machine/optimized/division_table.cpp",
+    "macroosc/machine/native/additive.s",
+    "macroosc/machine/native/blep_square.s",
+    "macroosc/machine/native/fold_pair.s",
+    "macroosc/machine/native/pluck.s",
+    "macroosc/machine/native/square_sync.s",
+    "macroosc/machine/native/wave_quad.s",
+    "macroosc/runtime/divide.s",
+    "macroosc/runtime/memory.cpp",
+    "macroosc/macroosc_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "macroosc_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "folders": [],
+    "asks": [
+      {
+        "kind": "engine",
+        "name": "macro osc",
+        "stereo": false,
+        "cycles": 30000,
+        "voice_bytes": 10240,
+        "voice_align": 32,
+        "render": "macroosc_render",
+        "reset": "macroosc_reset",
+        "shown": "macroosc_shown",
+        "params": [
+          {
+            "name": "model",
+            "low": 0,
+            "high": 46,
+            "start": 0
+          },
+          {
+            "name": "timbre",
+            "low": 0,
+            "high": 32767,
+            "start": 16384
+          },
+          {
+            "name": "color",
+            "low": 0,
+            "high": 32767,
+            "start": 16384
+          },
+          {
+            "name": "fm depth",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          },
+          {
+            "name": "fm ratio",
+            "low": 0,
+            "high": 32767,
+            "start": 2979
+          },
+          {
+            "name": "bits",
+            "low": 0,
+            "high": 32767,
+            "start": 32767
+          },
+          {
+            "name": "rate",
+            "low": 0,
+            "high": 32767,
+            "start": 32767
+          },
+          {
+            "name": "drift",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          }
+        ],
+        "sounds": [
+          {
+            "name": "classic",
+            "file": "classic.json"
+          },
+          {
+            "name": "pluck",
+            "file": "pluck.json"
+          },
+          {
+            "name": "vowel",
+            "file": "vowel.json"
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

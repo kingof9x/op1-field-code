@@ -1,0 +1,7 @@
+{
+  "about": "How build.py compiles this engine: these folders are laid beside open-field's headers, earlier ones first, as the OP-XY's build orders its include path; host_sources are compiled with the PC tests.",
+  "include": ["machine", "runtime/freestanding", "machine/optimized", "machine/vendor"],
+  "host_sources": ["machine/optimized/chunk_math.cpp", "machine/optimized/packed_tables.cpp", "machine/optimized/macro_oscillator.cpp",
+                   "machine/optimized/analog_oscillator.cpp", "machine/optimized/digital_oscillator.cpp", "machine/optimized/resources.cpp",
+                   "machine/optimized/wave_compact.cpp", "machine/optimized/pitch_table.cpp", "machine/optimized/division_table.cpp"]
+}
