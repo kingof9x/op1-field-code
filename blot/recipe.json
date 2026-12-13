@@ -1,0 +1,98 @@
+{
+  "about": "blot (pcppcp/op1r-src, GPL-3.0-or-later with the OP-1 firmware permission) for the OP-1 Field: a TB-303 style synth, saw / square into Open303's ladder, as a synth engine in the unit's engine list (shift and T1 on a synth sound). Seven values: cutoff, resonance, env mod, decay on the knobs; wave, accent, drive with shift. Notes of velocity 100 and up are accented. Needs the base.",
+  "name": "blot",
+  "version": 1,
+  "interface": 1,
+  "build": "build_blot",
+  "sources": [
+    "blot/blot.cpp",
+    "blot/blot_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "blot_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "folders": [],
+    "asks": [
+      {
+        "kind": "engine",
+        "name": "blot",
+        "stereo": false,
+        "cycles": 30000,
+        "voice_bytes": 64,
+        "voice_align": 4,
+        "render": "blot_render",
+        "reset": "blot_reset",
+        "shown": "blot_shown",
+        "params": [
+          {
+            "name": "cutoff",
+            "low": 0,
+            "high": 32767,
+            "start": 9000
+          },
+          {
+            "name": "resonance",
+            "low": 0,
+            "high": 32767,
+            "start": 22000
+          },
+          {
+            "name": "env mod",
+            "low": 0,
+            "high": 32767,
+            "start": 18000
+          },
+          {
+            "name": "decay",
+            "low": 0,
+            "high": 32767,
+            "start": 9000
+          },
+          {
+            "name": "wave",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          },
+          {
+            "name": "accent",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          },
+          {
+            "name": "drive",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          }
+        ],
+        "sounds": [
+          {
+            "name": "blot",
+            "file": "blot.json"
+          },
+          {
+            "name": "squelch",
+            "file": "squelch.json"
+          },
+          {
+            "name": "square",
+            "file": "square.json"
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

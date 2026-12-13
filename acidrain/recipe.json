@@ -1,0 +1,104 @@
+{
+  "about": "Acid Rain (frankoooooooo/acid-rain at 346a0de, MIT) for the OP-1 Field: a TB-303 voice from Robin Schmidt's Open303, as a synth engine in the unit's engine list (shift and T1 on a synth sound). Eight values: cutoff, reso, env mod, decay on the knobs; accent, slide, ph, dew with shift. Its page is a smiley under water. Needs the base.",
+  "name": "acidrain",
+  "version": 1,
+  "interface": 1,
+  "build": "build_acidrain",
+  "sources": [
+    "acidrain/acidrain.cpp",
+    "acidrain/acidrain_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "acidrain_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "folders": [],
+    "asks": [
+      {
+        "kind": "engine",
+        "name": "acid rain",
+        "stereo": false,
+        "cycles": 30000,
+        "voice_bytes": 512,
+        "voice_align": 4,
+        "render": "acidrain_render",
+        "reset": "acidrain_reset",
+        "shown": "acidrain_shown",
+        "params": [
+          {
+            "name": "cutoff",
+            "low": 0,
+            "high": 32767,
+            "start": 13107
+          },
+          {
+            "name": "reso",
+            "low": 0,
+            "high": 32767,
+            "start": 13107
+          },
+          {
+            "name": "env mod",
+            "low": 0,
+            "high": 32767,
+            "start": 16384
+          },
+          {
+            "name": "decay",
+            "low": 0,
+            "high": 32767,
+            "start": 9864
+          },
+          {
+            "name": "accent",
+            "low": 0,
+            "high": 2,
+            "start": 0
+          },
+          {
+            "name": "slide",
+            "low": 0,
+            "high": 2,
+            "start": 0
+          },
+          {
+            "name": "ph",
+            "low": 0,
+            "high": 32767,
+            "start": 32767
+          },
+          {
+            "name": "dew",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          }
+        ],
+        "sounds": [
+          {
+            "name": "rain",
+            "file": "rain.json"
+          },
+          {
+            "name": "squelch",
+            "file": "squelch.json"
+          },
+          {
+            "name": "downpour",
+            "file": "downpour.json"
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
