@@ -84,7 +84,7 @@ extern "C" void acidrain_render(const Op1fVoiceBlock* now) {
     to_q31(now->values, q);
     u32 step = now->step;
     if (step > 0x7fffffffu) step = 0x7fffffffu;
-    u32 pitch[HALF];
+    opxy::u32 pitch[HALF];                                 // (opxy's words: long on the unit, int on a PC)
     for (u32 i = 0; i < (u32)HALF; ++i) pitch[i] = step << 1;   // the same frequency at half the rate
     const u32 age = m->voice.age;
     acidrain::render(m->voice, shared, owner, m->half, q, pitch);
@@ -94,7 +94,9 @@ extern "C" void acidrain_render(const Op1fVoiceBlock* now) {
         notes_lane[n & 15u] = (unsigned char)(m->voice.lane | 128u);
         notes_count = n + 1u;
     }
-    port::up2(m->up, m->half, out);
+    i32 doubled[FRAMES];
+    port::up2(m->up, m->half, doubled);
+    for (u32 k = 0; k < (u32)FRAMES; ++k) out[k] = (int)doubled[k];
 }
 
 extern "C" void acidrain_reset(unsigned slot, unsigned voice, void* state) OP1F_NAMED("acidrain_reset");

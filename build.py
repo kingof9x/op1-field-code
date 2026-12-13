@@ -92,6 +92,9 @@ def test(names):
         if not os.path.exists(source):
             continue
         exe = os.path.join(where, f"test_{name}")
+        # The unit's compiler has 32-bit words as `long`; a PC's as `int`. Compile once the unit's way to catch a mix-up.
+        run(["g++", "-m32", "-fsyntax-only", "-w", "-DOP1F_HOST", "-D__INT32_TYPE__=long int", "-D__UINT32_TYPE__=long unsigned int",
+             "-I" + os.path.join(OF, "module"), "-I" + os.path.join(ROOT, "common"), os.path.join(ROOT, name, f"{name}.cpp")])
         run(["g++", "-m32", "-O2", "-Wall", "-DOP1F_HOST", "-I" + os.path.join(OF, "module"), "-I" + os.path.join(ROOT, "common"),
              source, "-o", exe])
         if subprocess.run([exe, where]).returncode:
