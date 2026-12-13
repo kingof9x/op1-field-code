@@ -29,7 +29,8 @@
 // fast ASM implementations.
 
 #pragma once
-
+#ifndef MACROOSC_GUARD_OPTIMIZED_STMLIB_UTILS_DSP_H
+#define MACROOSC_GUARD_OPTIMIZED_STMLIB_UTILS_DSP_H
 #include "stmlib/stmlib.h"
 #include <opxy/q31.hpp>
 
@@ -194,4 +195,4 @@ inline __attribute__((always_inline)) int16_t MacroCrossfadeByte(
 }
 
 }  // namespace stmlib
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_STMLIB_UTILS_DSP_H

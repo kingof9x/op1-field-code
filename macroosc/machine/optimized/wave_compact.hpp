@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_WAVE_COMPACT_HPP
+#define MACROOSC_GUARD_OPTIMIZED_WAVE_COMPACT_HPP
 #include <stdint.h>
 #include <opxy/q31.hpp>
 namespace macroosc {
@@ -43,3 +45,4 @@ inline __attribute__((always_inline)) int16_t wave_sample_crossfade(int16_t a,in
  return left+opxy::q31::multiply((right-left)*32768,static_cast<int32_t>(balance));
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_WAVE_COMPACT_HPP

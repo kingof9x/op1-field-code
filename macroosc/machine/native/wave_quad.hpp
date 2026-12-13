@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_NATIVE_WAVE_QUAD_HPP
+#define MACROOSC_GUARD_NATIVE_WAVE_QUAD_HPP
 #include <opxy/native.hpp>
 #include <opxy/q31.hpp>
 
@@ -61,3 +63,4 @@ inline void wave_quad(WaveQuad& s, i16* out, unsigned size) {
     else wave_quad_reference(s, out, size);
 }
 }} // namespace macroosc::native
+#endif  // MACROOSC_GUARD_NATIVE_WAVE_QUAD_HPP

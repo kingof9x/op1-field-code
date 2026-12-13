@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_CLEAR_WORDS_HPP
+#define MACROOSC_GUARD_OPTIMIZED_CLEAR_WORDS_HPP
 #include <stddef.h>
 #include <opxy/types.hpp>
 
@@ -12,3 +14,4 @@ inline void clear_words(void* destination, size_t bytes) {
   for (size_t i = 0; i < bytes / 4; ++i) words[i] = 0;
 }
 }  // namespace macroosc
+#endif  // MACROOSC_GUARD_OPTIMIZED_CLEAR_WORDS_HPP

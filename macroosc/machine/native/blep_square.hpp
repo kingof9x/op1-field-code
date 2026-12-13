@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_NATIVE_BLEP_SQUARE_HPP
+#define MACROOSC_GUARD_NATIVE_BLEP_SQUARE_HPP
 #include <opxy/native.hpp>
 #include <opxy/divide.hpp>
 #include <opxy/types.hpp>
@@ -127,3 +129,4 @@ inline bool blep_squares(BlepSquare* const* squares, unsigned count, i16* out, u
     return true;
 }
 }} // namespace macroosc::native
+#endif  // MACROOSC_GUARD_NATIVE_BLEP_SQUARE_HPP

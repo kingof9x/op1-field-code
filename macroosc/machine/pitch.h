@@ -29,7 +29,8 @@
 // carries Braids' MIT notice as derived work.
 
 #pragma once
-
+#ifndef MACROOSC_GUARD_PITCH_H
+#define MACROOSC_GUARD_PITCH_H
 #include "stmlib/stmlib.h"
 
 namespace braids {
@@ -75,4 +76,4 @@ static const uint32_t kOpxyLog2Q16[257] = {
 static const int32_t kOpxyPitchOffset = -30110;
 
 }  // namespace braids
-
+#endif  // MACROOSC_GUARD_PITCH_H

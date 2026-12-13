@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_NATIVE_ADDITIVE_HPP
+#define MACROOSC_GUARD_NATIVE_ADDITIVE_HPP
 #include <opxy/native.hpp>
 #include <opxy/types.hpp>
 
@@ -82,3 +84,4 @@ inline void additive(Additive& s, i16* out, unsigned pairs) {
     else additive_reference(s, out, pairs);
 }
 }} // namespace macroosc::native
+#endif  // MACROOSC_GUARD_NATIVE_ADDITIVE_HPP

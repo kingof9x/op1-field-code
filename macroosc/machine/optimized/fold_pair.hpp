@@ -2,7 +2,8 @@
 // Copyright 2012 Emilie Gillet. Full notice retained in vendor/LICENSE and
 // the including generated analog oscillator source.
 #pragma once
-
+#ifndef MACROOSC_GUARD_OPTIMIZED_FOLD_PAIR_HPP
+#define MACROOSC_GUARD_OPTIMIZED_FOLD_PAIR_HPP
 // Included within namespace braids by analog_oscillator.cpp. Preserve both
 // oscillator states, the original shape-change initialization and two
 // oversampling steps; macroosc::native::fold_pair (native/) runs the sample loop.
@@ -49,4 +50,4 @@ void AnalogOscillator::RenderFoldPair(AnalogOscillator& tri, int16_t* __restrict
   previous_phase_increment_=s.sine_increment;tri.previous_phase_increment_=s.triangle_increment;
   previous_parameter_=parameter_;tri.previous_parameter_=tri.parameter_;
 }
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_FOLD_PAIR_HPP

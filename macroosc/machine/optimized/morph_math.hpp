@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_MORPH_MATH_HPP
+#define MACROOSC_GUARD_OPTIMIZED_MORPH_MATH_HPP
 #include "packed_tables.hpp"
 
 namespace macroosc {
@@ -22,3 +24,4 @@ inline __attribute__((always_inline)) int32_t morph_filter_step(
   return state;
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_MORPH_MATH_HPP

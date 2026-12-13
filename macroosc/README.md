@@ -22,8 +22,9 @@ The page shows the model's name, large, with its number, and a trace of the soun
 
 ## How it is ported
 
-`machine/` is Macro Osc as it was made for the OP-XY, changed in one place: `machine/core.h` lets the delay-line pool
-be sized. On the OP-XY all voices share sixteen 8 KiB slots (128 KiB); here each voice keeps one slot in its own
+`machine/` is Macro Osc as it was made for the OP-XY, changed in two places: `machine/core.h` lets the delay-line
+pool be sized, and the headers that used only `#pragma once` also have classic include guards (the build lays
+`machine/` into the SDK's include folder, so a header can be reached by two paths). On the OP-XY all voices share sixteen 8 KiB slots (128 KiB); here each voice keeps one slot in its own
 working memory (about 9 KiB a voice, six voices), so the pack itself stays small. Its hand-written Blackfin routines
 (`machine/native/`) and the OP-XY SDK's division and memory helpers (`runtime/`) are linked into the pack, as the
 OP-XY links them. It runs at the OP-XY's rate, 64 frames at 44.1 kHz a block, and

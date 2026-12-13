@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_STRUCK_DRUM_MATH_HPP
+#define MACROOSC_GUARD_OPTIMIZED_STRUCK_DRUM_MATH_HPP
 #include "pitch_math.hpp"
 #include "pitch_table.hpp"
 
@@ -64,3 +66,4 @@ inline __attribute__((always_inline)) opxy::i16 struck_drum_amplitude(
   return target + ((delta * signed_fade) >> 15);
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_STRUCK_DRUM_MATH_HPP

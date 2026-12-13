@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_HARMONIC_SPECTRUM_HPP
+#define MACROOSC_GUARD_OPTIMIZED_HARMONIC_SPECTRUM_HPP
 #include "braids/digital_oscillator.h"
 #include "exact_divide.hpp"
 
@@ -55,3 +57,4 @@ static __attribute__((noinline)) void PrepareHarmonicSpectrum(int32_t* target,in
 }
 
 } // namespace braids
+#endif  // MACROOSC_GUARD_OPTIMIZED_HARMONIC_SPECTRUM_HPP

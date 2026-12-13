@@ -1,5 +1,7 @@
 // Braids model names, lower-case header codes and 14-segment masks, in model order.
 #pragma once
+#ifndef MACROOSC_GUARD_MODELS_HPP
+#define MACROOSC_GUARD_MODELS_HPP
 namespace macroosc {
 struct Model { unsigned masks[4]; const char* code; const char* label; };
 static const Model models[] = {
@@ -52,3 +54,4 @@ static const Model models[] = {
     {{64544, 52292, 46148, 3236}, "qpsk", "QPSK Modem"},
 };
 }
+#endif  // MACROOSC_GUARD_MODELS_HPP

@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_EXACT_DIVIDE_HPP
+#define MACROOSC_GUARD_OPTIMIZED_EXACT_DIVIDE_HPP
 #include <opxy/divide.hpp>
 #include <opxy/q31.hpp>
 #include <stdint.h>
@@ -46,3 +48,4 @@ __attribute__((noinline)) inline uint32_t transition_quotient_call(uint32_t n, u
   return transition_quotient(n, d);
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_EXACT_DIVIDE_HPP

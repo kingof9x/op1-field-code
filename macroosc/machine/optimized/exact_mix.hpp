@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_EXACT_MIX_HPP
+#define MACROOSC_GUARD_OPTIMIZED_EXACT_MIX_HPP
 #include <stdint.h>
 namespace macroosc {
 // a*(65535-balance)+b*balance = a*65536+(b-a)*balance-a.
@@ -9,3 +11,4 @@ inline __attribute__((always_inline)) int16_t mix_exact(int16_t a,int16_t b,uint
   return a+(static_cast<int32_t>(residual)>>16);
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_EXACT_MIX_HPP

@@ -11,6 +11,8 @@
 // whose last owner left a valid mark is not cleared below the use's words; the
 // mark goes to the caller, which clears the marked parts itself.
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_DELAY_POOL_HPP
+#define MACROOSC_GUARD_OPTIMIZED_DELAY_POOL_HPP
 #include <opxy/types.hpp>
 
 namespace macroosc {
@@ -85,3 +87,4 @@ struct DelayPool {
   }
 };
 }  // namespace macroosc
+#endif  // MACROOSC_GUARD_OPTIMIZED_DELAY_POOL_HPP

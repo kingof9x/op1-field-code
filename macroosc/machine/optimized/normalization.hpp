@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_NORMALIZATION_HPP
+#define MACROOSC_GUARD_OPTIMIZED_NORMALIZATION_HPP
 #include <opxy/types.hpp>
 
 namespace macroosc {
@@ -10,3 +12,4 @@ inline unsigned normalization_shift(opxy::u32 value) {
   return __builtin_clrsb(static_cast<opxy::i32>(value >> 1));
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_NORMALIZATION_HPP

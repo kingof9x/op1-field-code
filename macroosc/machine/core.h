@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_CORE_H
+#define MACROOSC_GUARD_CORE_H
 #include <opxy/audio.hpp>
 #include "braids/macro_oscillator.h"
 #include "optimized/delay_pool.hpp"
@@ -29,3 +31,4 @@ void start(Voice&, Shared&, opxy::u32 owner);
 void destroy(Voice&, Shared&, opxy::u32 owner);
 void render(Voice&, Shared&, opxy::u32 owner, opxy::Output, opxy::Parameters, opxy::Pitch);
 }  // namespace macroosc
+#endif  // MACROOSC_GUARD_CORE_H

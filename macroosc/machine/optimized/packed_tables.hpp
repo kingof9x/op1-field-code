@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_PACKED_TABLES_HPP
+#define MACROOSC_GUARD_OPTIMIZED_PACKED_TABLES_HPP
 #include <stdint.h>
 #include <opxy/q31.hpp>
 
@@ -63,3 +65,4 @@ inline __attribute__((always_inline)) int16_t paired88(const uint32_t* table, ui
   return base + ((delta * static_cast<int32_t>(index & 0xff)) >> 8);
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_PACKED_TABLES_HPP

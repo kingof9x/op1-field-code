@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_PITCH_MATH_HPP
+#define MACROOSC_GUARD_OPTIMIZED_PITCH_MATH_HPP
 #include <opxy/types.hpp>
 
 namespace macroosc {
@@ -14,3 +16,4 @@ inline unsigned octave_shifts(opxy::i32 ref) {
   return (thirds * 171) >> 9;
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_PITCH_MATH_HPP

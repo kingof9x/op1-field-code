@@ -2,7 +2,8 @@
 // Dual Sync crossfade. Copyright 2012 Emilie Gillet. Full notice retained in
 // vendor/LICENSE and the including generated analog oscillator source.
 #pragma once
-
+#ifndef MACROOSC_GUARD_OPTIMIZED_SQUARE_SYNC_PAIR_HPP
+#define MACROOSC_GUARD_OPTIMIZED_SQUARE_SYNC_PAIR_HPP
 // Included within namespace braids by analog_oscillator.cpp, after
 // "native/square_sync.hpp". The master and slave keep their own
 // shape-change initialization, pitch clamp and increment interpolation; the
@@ -42,3 +43,4 @@ void AnalogOscillator::RenderSquareSyncPair(AnalogOscillator& slave, int16_t* __
   finish(*this, pair.master);
   finish(slave, pair.slave);
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_SQUARE_SYNC_PAIR_HPP

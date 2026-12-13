@@ -2,6 +2,8 @@
 // rate reduction and VCO drift. Bits and Rate count up as they turn and are
 // clean at full, their default; Drift is clean at 0.
 #pragma once
+#ifndef MACROOSC_GUARD_LOFI_H
+#define MACROOSC_GUARD_LOFI_H
 namespace macroosc {
 // 2^(-k/8) in Q16 for k = 0..8: one octave, interpolated between eighths.
 static const unsigned kHalvingQ16[] = {65536, 60097, 55109, 50535, 46341, 42495, 38968, 35734, 32768};
@@ -29,3 +31,4 @@ inline unsigned RateStepQ16(int q31) {
 // many 1/128 semitones (about a third of a semitone) either way.
 const int kDriftUnits = 48;
 }  // namespace macroosc
+#endif  // MACROOSC_GUARD_LOFI_H

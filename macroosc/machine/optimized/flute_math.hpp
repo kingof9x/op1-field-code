@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_FLUTE_MATH_HPP
+#define MACROOSC_GUARD_OPTIMIZED_FLUTE_MATH_HPP
 #include <stdint.h>
 #include <opxy/q31.hpp>
 namespace macroosc {
@@ -23,3 +25,4 @@ inline __attribute__((always_inline)) int32_t flute_envelope_noise(
   return (noise * envelope) >> 14;
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_FLUTE_MATH_HPP

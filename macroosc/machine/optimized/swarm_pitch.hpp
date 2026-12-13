@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_SWARM_PITCH_HPP
+#define MACROOSC_GUARD_OPTIMIZED_SWARM_PITCH_HPP
 #include "pitch_math.hpp"
 #include "pitch_table.hpp"
 
@@ -61,3 +63,4 @@ inline __attribute__((always_inline)) void swarm_increments(
   }
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_SWARM_PITCH_HPP

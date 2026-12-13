@@ -28,7 +28,8 @@
 // Oscillator - analog style waveforms.
 
 #pragma once
-
+#ifndef MACROOSC_GUARD_OPTIMIZED_BRAIDS_ANALOG_OSCILLATOR_H
+#define MACROOSC_GUARD_OPTIMIZED_BRAIDS_ANALOG_OSCILLATOR_H
 #include "stmlib/stmlib.h"
 
 #include <cstring>
@@ -199,5 +200,4 @@ class AnalogOscillator {
 };
 
 }  // namespace braids
-
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_BRAIDS_ANALOG_OSCILLATOR_H

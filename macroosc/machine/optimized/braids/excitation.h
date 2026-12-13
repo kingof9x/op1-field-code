@@ -28,7 +28,8 @@
 // Exponential decay excitation.
 
 #pragma once
-
+#ifndef MACROOSC_GUARD_OPTIMIZED_BRAIDS_EXCITATION_H
+#define MACROOSC_GUARD_OPTIMIZED_BRAIDS_EXCITATION_H
 #include "stmlib/stmlib.h"
 
 namespace braids {
@@ -91,5 +92,4 @@ class Excitation {
 };
 
 }  // namespace braids
-
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_BRAIDS_EXCITATION_H

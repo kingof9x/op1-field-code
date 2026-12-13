@@ -1,5 +1,7 @@
 // Continuous FM ratio, interpolating definition.json's harmonic anchors.
 #pragma once
+#ifndef MACROOSC_GUARD_FM_H
+#define MACROOSC_GUARD_FM_H
 #include <opxy/q31.hpp>
 namespace macroosc {
 static const unsigned char kRatioHalves[] = {1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16};
@@ -23,3 +25,4 @@ inline unsigned RatioIncrement(unsigned increment, unsigned ratio) {
       ((increment>>31)*fraction);
 }
 }  // namespace macroosc
+#endif  // MACROOSC_GUARD_FM_H

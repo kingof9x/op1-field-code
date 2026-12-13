@@ -1,5 +1,7 @@
 // Macro Osc's 14-segment characters, drawn with ordinary drawing nodes.
 #pragma once
+#ifndef MACROOSC_GUARD_SEGMENTS_HPP
+#define MACROOSC_GUARD_SEGMENTS_HPP
 #include <opxy/draw.hpp>
 
 namespace macroosc {
@@ -18,3 +20,4 @@ inline void paint_segments(F& frame, unsigned first, const unsigned* masks, unsi
                         masks[c] << s & 0x8000 ? lit : unlit, opxy::draw::fill_and_stroke);
 }
 }  // namespace macroosc
+#endif  // MACROOSC_GUARD_SEGMENTS_HPP

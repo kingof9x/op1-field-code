@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_NATIVE_SQUARE_SYNC_HPP
+#define MACROOSC_GUARD_NATIVE_SQUARE_SYNC_HPP
 #include <opxy/native.hpp>
 #include <opxy/types.hpp>
 
@@ -123,3 +125,4 @@ inline void square_sync(SquareSync& s, i16* out, unsigned size) {
     else square_sync_reference(s, out, size);
 }
 }} // namespace macroosc::native
+#endif  // MACROOSC_GUARD_NATIVE_SQUARE_SYNC_HPP

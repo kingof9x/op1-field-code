@@ -1,5 +1,7 @@
 // Exact byte-delay jet lookup; derived from the MIT-licensed Braids renderer.
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_FLUTE_JET_HPP
+#define MACROOSC_GUARD_OPTIMIZED_FLUTE_JET_HPP
 #include <stdint.h>
 namespace macroosc {
 // The original weighted byte mix is floor((a*(65535-b)+c*b)/65536).
@@ -10,3 +12,4 @@ inline __attribute__((always_inline)) unsigned flute_jet_index(int8_t a,int8_t c
   return static_cast<uint8_t>(mixed);
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_FLUTE_JET_HPP

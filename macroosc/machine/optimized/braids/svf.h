@@ -28,7 +28,8 @@
 // SVF used for modeling the bridged T-networks.
 
 #pragma once
-
+#ifndef MACROOSC_GUARD_OPTIMIZED_BRAIDS_SVF_H
+#define MACROOSC_GUARD_OPTIMIZED_BRAIDS_SVF_H
 #include "stmlib/stmlib.h"
 
 #include "braids/resources.h"
@@ -147,5 +148,4 @@ class Svf {
 };
 
 }  // namespace braids
-
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_BRAIDS_SVF_H

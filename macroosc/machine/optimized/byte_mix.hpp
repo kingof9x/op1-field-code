@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_BYTE_MIX_HPP
+#define MACROOSC_GUARD_OPTIMIZED_BYTE_MIX_HPP
 #include <stdint.h>
 
 namespace macroosc {
@@ -14,3 +16,4 @@ inline __attribute__((always_inline)) int32_t mix_byte(
   return result * (1 << Shift);
 }
 }
+#endif  // MACROOSC_GUARD_OPTIMIZED_BYTE_MIX_HPP

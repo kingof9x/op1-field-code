@@ -28,6 +28,8 @@
 // Oscillator - digital style waveforms.
 
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_BRAIDS_DIGITAL_OSCILLATOR_H
+#define MACROOSC_GUARD_OPTIMIZED_BRAIDS_DIGITAL_OSCILLATOR_H
 #include "native/pluck.hpp"
 #include "optimized/clear_words.hpp"
 
@@ -407,5 +409,4 @@ class DigitalOscillator {
 };
 
 }  // namespace braids
-
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_BRAIDS_DIGITAL_OSCILLATOR_H

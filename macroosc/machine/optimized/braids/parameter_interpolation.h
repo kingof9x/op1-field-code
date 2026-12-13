@@ -4,6 +4,8 @@
 // notice is retained in vendor/LICENSE and the included original header.
 // The remaining interpolation macros and all vendor files stay unchanged.
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_BRAIDS_PARAMETER_INTERPOLATION_H
+#define MACROOSC_GUARD_OPTIMIZED_BRAIDS_PARAMETER_INTERPOLATION_H
 #include "../../vendor/braids/parameter_interpolation.h"
 #include "../chunk_math.hpp"
 
@@ -35,4 +37,4 @@
   int32_t parameter_delta = parameter_ - previous_parameter_; \
   int32_t parameter_increment = macroosc::chunk_math::interpolation_increment(size); \
   int32_t parameter_xfade = 0;
-
+#endif  // MACROOSC_GUARD_OPTIMIZED_BRAIDS_PARAMETER_INTERPOLATION_H

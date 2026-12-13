@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_NATIVE_FOLD_PAIR_HPP
+#define MACROOSC_GUARD_NATIVE_FOLD_PAIR_HPP
 #include <opxy/native.hpp>
 #include <opxy/types.hpp>
 
@@ -101,3 +103,4 @@ inline void fold_pair(FoldPair& s, i16* out, unsigned size) {
     else fold_pair_reference(s, out, size);
 }
 }} // namespace macroosc::native
+#endif  // MACROOSC_GUARD_NATIVE_FOLD_PAIR_HPP

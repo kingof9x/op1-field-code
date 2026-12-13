@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_NATIVE_PLUCK_HPP
+#define MACROOSC_GUARD_NATIVE_PLUCK_HPP
 #include <opxy/native.hpp>
 #include <opxy/types.hpp>
 
@@ -127,3 +129,4 @@ inline bool pluck(PluckString* strings, unsigned count, unsigned stride, i16* ou
     return true;
 }
 }} // namespace macroosc::native
+#endif  // MACROOSC_GUARD_NATIVE_PLUCK_HPP

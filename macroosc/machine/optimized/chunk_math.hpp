@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MACROOSC_GUARD_OPTIMIZED_CHUNK_MATH_HPP
+#define MACROOSC_GUARD_OPTIMIZED_CHUNK_MATH_HPP
 #include <opxy/q31.hpp>
 #include <opxy/types.hpp>
 namespace macroosc { namespace chunk_math {
@@ -28,3 +30,4 @@ inline opxy::u32 parameter1_increment(unsigned size){
   return 32767u/size;
 }
 }}
+#endif  // MACROOSC_GUARD_OPTIMIZED_CHUNK_MATH_HPP
