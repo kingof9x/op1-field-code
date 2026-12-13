@@ -1,0 +1,104 @@
+{
+  "about": "Timestretch for the OP-1 Field: plays a clip dropped from the tape, as a synth engine in the unit's engine list (shift and T1 on a synth sound). Repitch like a tape, or timestretch: the clip keeps the project's tempo while the keys set its pitch (the splice of etcetc000/open-xy-core-machines' Timestretch, from Capicola; AGPL-3.0). Knobs start, end, pitch, tempo; with shift play, reverse, mode, volume. Needs base 39 or later.",
+  "name": "timestretch",
+  "version": 1,
+  "interface": 1,
+  "build": "build_timestretch",
+  "sources": [
+    "timestretch/timestretch.cpp",
+    "timestretch/timestretch_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "timestretch_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "timestretch_input",
+    "folders": [],
+    "asks": [
+      {
+        "kind": "engine",
+        "name": "timestretch",
+        "stereo": false,
+        "cycles": 30000,
+        "voice_bytes": 128,
+        "voice_align": 4,
+        "render": "timestretch_render",
+        "reset": "timestretch_reset",
+        "shown": "timestretch_shown",
+        "params": [
+          {
+            "name": "start",
+            "low": 0,
+            "high": 32767,
+            "start": 0
+          },
+          {
+            "name": "end",
+            "low": 0,
+            "high": 32767,
+            "start": 32767
+          },
+          {
+            "name": "pitch",
+            "low": -24,
+            "high": 24,
+            "start": 0
+          },
+          {
+            "name": "tempo",
+            "low": 40,
+            "high": 240,
+            "start": 120
+          },
+          {
+            "name": "play",
+            "low": 0,
+            "high": 1,
+            "start": 0
+          },
+          {
+            "name": "reverse",
+            "low": 0,
+            "high": 1,
+            "start": 0
+          },
+          {
+            "name": "mode",
+            "low": 0,
+            "high": 1,
+            "start": 0
+          },
+          {
+            "name": "volume",
+            "low": 0,
+            "high": 32767,
+            "start": 26214
+          }
+        ],
+        "sounds": [
+          {
+            "name": "tape",
+            "file": "tape.json"
+          },
+          {
+            "name": "stretch",
+            "file": "stretch.json"
+          },
+          {
+            "name": "reverse",
+            "file": "reverse.json"
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
