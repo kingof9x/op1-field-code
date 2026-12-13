@@ -1,0 +1,27 @@
+name: Build packs
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get open-field, open-xy and the Blackfin toolchain
+        run: python build.py fetch
+      - name: Build open-field's pluck example (toolchain check)
+        run: python build.py smoke
+      - name: Build the engines
+        run: python build.py build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: op1-field-synth-packs
+          path: out/*.pack
+          if-no-files-found: error

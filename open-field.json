@@ -1,0 +1,7 @@
+{
+  "about": "The commits of open-field and open-xy these packs are built with. build.py checks them out; nothing else of either is kept here.",
+  "open_field": {"repository": "https://github.com/LaP0573/open-field", "commit": "479225b0660b03e3d0c562e5eb67b8a4023efe3d"},
+  "open_xy": {"repository": "https://github.com/etcetc000/open-xy", "commit": "f10f6bdc397b2766bb02ee68041687fcc478bdd1"},
+  "profile": "profiles/op1f-1.7.3.json",
+  "engines": []
+}
