@@ -4,6 +4,7 @@
     python build.py fetch            # check out open-field and open-xy at the pinned commits, get the toolchain
     python build.py build [names]    # build every engine (or the named ones) into out/<name>.pack
     python build.py smoke            # build open-field's own example engine `pluck`, to prove the toolchain
+    python build.py test [names]     # compile each engine for the PC and run its tests (needs g++ with -m32)
 
 The Blackfin toolchain open-field uses comes only for Windows and macOS, so the packs are built by GitHub Actions
 on Windows (.github/workflows/build.yml). Standard library only.
@@ -49,11 +50,16 @@ def pack(recipe, out, build_dir):
 
 def build(names):
     os.makedirs(OUT, exist_ok=True)
+    opxy = os.path.join(OF, "module", "opxy")           # so that <opxy/...> finds the SDK headers kept in common/
+    shutil.rmtree(opxy, ignore_errors=True)
+    shutil.copytree(os.path.join(ROOT, "common", "opxy"), opxy)
     names = names or engines()
     for name in names:
         src, dst = os.path.join(ROOT, name), os.path.join(OF, name)
         shutil.rmtree(dst, ignore_errors=True)
-        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("tests", "*.md", "host"))
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("tests", "*.md"))
+        for f in ("port.h", "screen.h"):
+            shutil.copy(os.path.join(ROOT, "common", f), dst)
         recipe = f"{name}/recipe.json"
         card = json.load(open(os.path.join(src, "recipe.json")))["sources"][-1]
         run([sys.executable, "-I", "tools/pack_build.py", "card", "--recipe", recipe, "--out", card + ".new"], OF)
@@ -74,6 +80,33 @@ def smoke():
     print(f"built {target}: {os.path.getsize(target)} bytes")
 
 
+def test(names):
+    """Each engine's tests/test_<name>.cpp, built for the PC against open-field's headers: WAVs and pages in out/test."""
+    if not os.path.isdir(OF):
+        checkout(PINS["open_field"]["repository"], PINS["open_field"]["commit"], OF)
+    where = os.path.join(OUT, "test")
+    os.makedirs(where, exist_ok=True)
+    failed = []
+    for name in names or engines():
+        source = os.path.join(ROOT, name, "tests", f"test_{name}.cpp")
+        if not os.path.exists(source):
+            continue
+        exe = os.path.join(where, f"test_{name}")
+        run(["g++", "-m32", "-O2", "-Wall", "-DOP1F_HOST", "-I" + os.path.join(OF, "module"), "-I" + os.path.join(ROOT, "common"),
+             source, "-o", exe])
+        if subprocess.run([exe, where]).returncode:
+            failed.append(name)
+        for page in sorted(os.listdir(where)):
+            if page.startswith(name) and page.endswith(".page"):
+                base = os.path.join(where, page[:-5])
+                try:
+                    subprocess.run([sys.executable, os.path.join(ROOT, "common", "host", "preview.py"), base + ".page", base + ".png"], check=True)
+                except Exception as e:
+                    print("no preview:", e)
+    if failed:
+        sys.exit("tests failed: " + ", ".join(failed))
+
+
 if __name__ == "__main__":
     cmd, rest = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("build", [])
-    {"fetch": lambda: fetch(), "build": lambda: build(rest), "smoke": lambda: smoke()}[cmd]()
+    {"fetch": lambda: fetch(), "build": lambda: build(rest), "smoke": lambda: smoke(), "test": lambda: test(rest)}[cmd]()
