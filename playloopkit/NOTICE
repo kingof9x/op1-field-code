@@ -1,0 +1,32 @@
+playloop kit (playloopkit): an open-field pack for the OP-1 Field
+
+Copyright (c) 2026 kingof9x
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+-------------------------------------------------------------------------------------------------------------------
+
+What this is made of
+
+- All sound in this pack is synthesized at run time by code written for this pack. It contains no audio samples
+  and no recordings.
+- Its sound design follows the idea of a drum voice in PlayLoop FM (https://github.com/PerplexOn/playloop-fm,
+  GPL-3.0-only): an oscillator with a pitch sweep, filtered noise, an envelope and drive, and the names of its kit's
+  sounds. No code of PlayLoop FM is included or translated. This pack is not affiliated with PlayLoop FM.
+- It is built with open-field's tools (https://github.com/LaP0573/open-field) and includes, at build time only,
+  open-field's header module/build_r6e_card.h, which declares the interface between a pack and open-field's base.
+  The pack's card (the generated playloopkit_card.s) is produced by open-field's tools/pack_build.py. See open-field's
+  LICENSE and NOTICE.md for their terms.
+- The compiler is the Blackfin toolchain pinned by open-xy (https://github.com/etcetc000/open-xy, MIT).
+- Nothing of the OP-1 Field's firmware, device images, fonts or sounds is included or referenced by address.
