@@ -1,0 +1,330 @@
+{
+  "about": "playloop kit: an original, fully synthesized drum engine in the style of PlayLoop FM's drum voices, for base 63's drum engine that sounds and base 65's more values. 24 keys, four types of six: kicks, snares, hats, percussion, all made from oscillators, noise, envelopes, filters and drive, no samples. Each key's drum-sampler settings steer its sound (pitch tune, start decay, end tone, fade snap, gain, pan); velocity is the accent; closed hats cut the open hat. Each key keeps a crush and an FX send of its own (48 more values, saved with the sound). T1 shows the kit with the struck sound lit; shift and the blue or ochre knob turn its crush or send. 256 bytes of working memory a voice, stereo.",
+  "name": "playloopkit",
+  "version": 1,
+  "interface": 1,
+  "build": "build_playloopkit",
+  "sources": [
+    "playloopkit/playloopkit.cpp",
+    "playloopkit/playloopkit_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "playloopkit_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "playloopkit_input",
+    "folders": [],
+    "asks": [
+      {
+        "kind": "drum engine",
+        "name": "playloop kit",
+        "shown": "playloopkit_shown",
+        "render": "playloopkit_render",
+        "reset": null,
+        "cycles": 40000,
+        "voice_bytes": 256,
+        "voice_align": 4,
+        "stereo": true,
+        "more": [
+          {
+            "name": "crush 1",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 2",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 3",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 4",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 5",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 6",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 7",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 8",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 9",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 10",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 11",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 12",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 13",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 14",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 15",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 16",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 17",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 18",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 19",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 20",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 21",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 22",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 23",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "crush 24",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 1",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 2",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 3",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 4",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 5",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 6",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 7",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 8",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 9",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 10",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 11",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 12",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 13",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 14",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 15",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 16",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 17",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 18",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 19",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 20",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 21",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 22",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 23",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "send 24",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
