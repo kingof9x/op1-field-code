@@ -1,5 +1,5 @@
 {
-  "about": "playloop kit: an original, fully synthesized drum engine in the style of PlayLoop FM's drum voices, for base 63's drum engine that sounds and base 65's more values. 24 keys, four types of six: kicks, snares, hats, percussion, all made from oscillators, noise, envelopes, filters and drive, no samples. Each key's drum-sampler settings steer its sound (pitch tune, start decay, end tone, fade snap, gain, pan); velocity is the accent; closed hats cut the open hat. Each key keeps a crush and an FX send of its own (48 more values, saved with the sound). T1 shows the kit with the struck sound lit; shift and the blue or ochre knob turn its crush or send. 256 bytes of working memory a voice, stereo.",
+  "about": "playloop kit: an original, fully synthesized drum engine in the style of PlayLoop FM's drum voices, for base 63's drum engine that sounds and base 65's more values. 24 keys, four types of six: kicks, snares, hats, percussion, all made from oscillators, noise, envelopes, filters and drive, no samples. Each key's drum-sampler settings steer its sound (pitch tune, fade snap, gain, pan); velocity is the accent; closed hats cut the open hat. Each key keeps a crush and a decay of its own (48 more values, saved with the sound). T1 shows the kit with the struck sound lit; shift and the blue or ochre knob turn its crush or decay. 256 bytes of working memory a voice, stereo.",
   "name": "playloopkit",
   "version": 1,
   "interface": 1,
@@ -176,148 +176,148 @@
             "start": 0
           },
           {
-            "name": "send 1",
+            "name": "decay 1",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 2",
+            "name": "decay 2",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 3",
+            "name": "decay 3",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 4",
+            "name": "decay 4",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 5",
+            "name": "decay 5",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 6",
+            "name": "decay 6",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 7",
+            "name": "decay 7",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 8",
+            "name": "decay 8",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 9",
+            "name": "decay 9",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 10",
+            "name": "decay 10",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 11",
+            "name": "decay 11",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 12",
+            "name": "decay 12",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 13",
+            "name": "decay 13",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 14",
+            "name": "decay 14",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 15",
+            "name": "decay 15",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 16",
+            "name": "decay 16",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 17",
+            "name": "decay 17",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 18",
+            "name": "decay 18",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 19",
+            "name": "decay 19",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 20",
+            "name": "decay 20",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 21",
+            "name": "decay 21",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 22",
+            "name": "decay 22",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 23",
+            "name": "decay 23",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           },
           {
-            "name": "send 24",
+            "name": "decay 24",
             "low": 0,
             "high": 100,
-            "start": 0
+            "start": 50
           }
         ]
       }

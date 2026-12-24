@@ -28,11 +28,13 @@ static const int MID[8] = {0, 0x40000000, 0x40000000, 0, 0, 0x40000000, 0x400000
 struct Hit { std::vector<int> left, right; int blocks; bool ended; };
 
 // One key, alone on voice 0 of drum sound 0, until it ends (or `most` blocks).
-static Hit play(int key, int velocity, const int* values, int crush, unsigned step = 1u << 27, int most = 88200 * 9 / 128) {
+static Hit play(int key, int velocity, const int* values, int crush, unsigned step = 1u << 27, int most = 88200 * 9 / 128, int decay = 50) {
     static Voice memory;
     memset(&memory, 0, sizeof memory);
     int more[48] = {0};
+    for (int i = 0; i < 24; ++i) more[DECAY0 + i] = 50;
     more[key] = crush;
+    more[DECAY0 + key] = decay;
     int out[256];
     Hit h; h.blocks = 0; h.ended = false;
     for (int b = 0; b < most; ++b) {
@@ -65,7 +67,7 @@ struct Mixer {
     int more[48] = {0};
     std::vector<int> mix;
     int pending_key[8], pending_vel[8];
-    Mixer() { memset(voice, 0, sizeof voice); for (int i = 0; i < 8; ++i) pending_key[i] = -1; }
+    Mixer() { memset(voice, 0, sizeof voice); for (int i = 0; i < 8; ++i) pending_key[i] = -1; for (int i = 0; i < 24; ++i) more[DECAY0 + i] = 50; }
     void strike(int key, int velocity) { pending_key[next] = key; pending_vel[next] = velocity; next = (next + 1) & 7; }
     void block() {
         int sum[128] = {0}, out[256];
@@ -114,13 +116,24 @@ int main(int argc, char** argv) {
         int ca = crossings(a.left, 8820, 17640), cb = crossings(b.left, 8820, 17640);
         HOST_CHECK(cb > ca * 3 / 2, "tune: the kick an octave up is higher (%d against %d crossings)", cb, ca);
     }
-    // Decay: start turned up makes the long kick ring longer; down, shorter.
+    // Decay, the key's own value: up makes the long kick ring longer; down, shorter.
     {
-        int longer[8], shorter[8];
-        memcpy(longer, MID, sizeof longer); memcpy(shorter, MID, sizeof shorter);
-        longer[1] = 0x7f000000; shorter[1] = 0x01000000;
-        Hit a = play(1, HARD, MID, 0), b = play(1, HARD, longer, 0), c = play(1, HARD, shorter, 0);
+        const int most = 88200 * 9 / 128;
+        Hit a = play(1, HARD, MID, 0), b = play(1, HARD, MID, 0, 1u << 27, most, 100), c = play(1, HARD, MID, 0, 1u << 27, most, 0);
         HOST_CHECK(b.blocks > a.blocks && c.blocks < a.blocks, "decay: %d < %d < %d blocks", c.blocks, a.blocks, b.blocks);
+    }
+    // A real kit: every key's start and end at its own slice of the sample and the fade at 0. The sound stays as designed.
+    {
+        bool same = true;
+        for (int key = 0; key < KEYS; ++key) {
+            int sliced[8] = {0, (int)(0x7fffffffu / 24u * (unsigned)key), (int)(0x7fffffffu / 24u * (unsigned)(key + 1)), 0, 0, 0x40000000, 0, 0x40000000};
+            Hit a = play(key, HARD, MID, 0), b = play(key, HARD, sliced, 0);
+            if (a.left != b.left) { same = false; printf("key %d differs on a sliced kit\n", key + 1); }
+        }
+        HOST_CHECK(same, "a sliced kit's start, end and fade 0 play every key as designed");
+        int more_snap[8]; memcpy(more_snap, MID, sizeof more_snap); more_snap[6] = 0x7f000000;
+        Hit a = play(6, HARD, MID, 0), b = play(6, HARD, more_snap, 0);
+        HOST_CHECK(rms_of(b.left, 0, 8820) > rms_of(a.left, 0, 8820), "fade above its middle adds snap to the snare");
     }
     // Pan: all the way left leaves the right side silent.
     {
@@ -149,6 +162,7 @@ int main(int argc, char** argv) {
         static Voice open_v, closed_v;
         memset(&open_v, 0, sizeof open_v); memset(&closed_v, 0, sizeof closed_v);
         int more[48] = {0}, out[256];
+        for (int i = 0; i < 24; ++i) more[DECAY0 + i] = 50;
         int blocks_after = -1;
         for (int b = 0; b < 2000; ++b) {
             Op1fDrumVoiceBlockMore o = {{64, 0, 1, 128, 88200, out, MID, 1u << 27, HARD, b == 0 ? (unsigned)(OP1F_VOICE_FRESH | OP1F_VOICE_BEGINS) : 0u, 0, 0, &open_v, 13}, more, 48};
@@ -164,6 +178,7 @@ int main(int argc, char** argv) {
 
     // The page: nothing struck, a snare struck, and with shift after turning crush up three steps.
     memset(host_more, 0, sizeof host_more);
+    for (int i = 0; i < 24; ++i) host_more[0][DECAY0 + i] = 50;
     playloopkit_shown(OP1F_PLACE_DRUM, OP1F_SHOWN_UP);
     Op1fFrame fr = {40, 1, 1000, 1, 0, 0, 0, &op1f_card_playloopkit, 0, (void*)1};
     g_page_key[0] = 0;

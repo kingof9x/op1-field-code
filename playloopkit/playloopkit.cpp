@@ -4,12 +4,13 @@
 //
 // What the owner meets: `playloop kit` in the drum engine list (shift + T1 on a drum sound playing the drum sampler).
 // The 24 keys are four types of six sounds: keys 1-6 kicks, 7-12 snares, 13-18 hats, 19-24 percussion (KIT below).
-// Each key's own drum-sampler settings steer its sound: pitch -> tune, start -> decay, end -> tone, fade -> snap, gain
-// and pan as usual. Velocity is the accent. Closed and pedal hats cut the open hat on the same drum sound.
+// Each key's own drum-sampler settings steer its sound: pitch -> tune, fade -> snap (above its middle), gain and pan as
+// usual. Start and end are left alone: on the unit they are the key's slice of the kit's sample, not knobs with a
+// middle, so a real kit would push every key's sound off its design. Velocity is the accent. Closed and pedal hats cut the open hat on the same drum sound.
 // Each key also keeps two values of its own, saved with the sound (base 65's more values): crush (fewer bits and a
-// lower rate, for a crunchier sound) and FX send (kept for the playloop fx pack; it changes nothing here yet).
-// T1 shows the kit as a grid with the struck sound lit and its tune, decay, tone and snap. Hold shift on that page:
-// the blue knob turns the struck key's crush and the ochre knob its FX send.
+// lower rate, for a crunchier sound) and decay (how long it rings, 50 as designed).
+// T1 shows the kit as a grid with the struck sound lit and its tune, decay and snap. Hold shift on that page:
+// the blue knob turns the struck key's crush and the ochre knob its decay.
 //
 // Audio-thread rules (docs/level-9.md): no float, no 64-bit multiply, no division, no calls (everything the render
 // uses is forced inline), no logging, under 1 KiB of stack. Shared with the frame function only through single words.
@@ -29,7 +30,7 @@ typedef unsigned char u8;
 extern "C" const Op1fCard op1f_card_playloopkit OP1F_NAMED("op1f_card_playloopkit");
 
 enum { FRAMES = 128, SUB = 32, SUBS = FRAMES / SUB, KEYS = 24, ASK = 0, FRAME_LEVEL_4 = 40, SLOTS = 8 };
-enum { CRUSH0 = 0, SEND0 = 24, MORE = 48, VALUE_HIGH = 100 };   // the more values: crush 1-24, then send 1-24
+enum { CRUSH0 = 0, DECAY0 = 24, MORE = 48, VALUE_HIGH = 100 };  // the more values: crush 1-24, then decay 1-24
 enum { KICK, SNARE, RIM, CLAP, TOM, METAL, BELL };
 enum { F_CHOKER = 2, F_CHOKED = 4 };                             // per-sound flags
 
@@ -226,9 +227,9 @@ extern "C" unsigned playloopkit_render(const Op1fDrumVoiceBlock* now) {
         g_page_val[slot][0] = w[0]; g_page_val[slot][1] = w[1]; g_page_val[slot][2] = w[2]; g_page_val[slot][3] = w[6];
     }
     int semis = w[0] >> 25;                                       // the key's pitch in semitones
-    int decay = knob_steps(w[1]);                                 // start: decay
-    int tone = knob_steps(w[2]);                                  // end: tone
-    int snap = (w[6] >> 16) < 0 ? 0 : (w[6] >> 16);              // fade: snap, Q14 (16384 = as designed)
+    int tone = 0;                                                 // as designed (the end is the key's slice, not a knob)
+    int fade = w[6] >> 16;                                        // fade: snap, Q14. At or below the knob's middle (a
+    int snap = fade > 16384 ? fade : 16384;                       // kit's own fade, often 0) as designed; above, up to 2x
     int gain = (w[7] >> 16) < 0 ? 0 : (w[7] >> 16);               // Q14: 16384 = unity
     int pan = (w[5] >> 16) < 0 ? 0 : (w[5] >> 16);
     int pl = clampi((32767 - pan) << 1, 0, 32767);
@@ -242,6 +243,9 @@ extern "C" unsigned playloopkit_render(const Op1fDrumVoiceBlock* now) {
     u32 more_count = 0;
     const int* more = op1f_more_of_drum_voice(now, &more_count);
     int crush = (more && more_count > v->drum) ? clampi(more[v->drum], 0, VALUE_HIGH) : 0;
+    // Decay, the key's own more value: 0 .. 100, 50 as designed, -16 .. +16 table steps (no division: 328 / 1024 ~ 0.32).
+    int decay_value = (more && more_count > (u32)DECAY0 + v->drum) ? clampi(more[DECAY0 + v->drum], 0, VALUE_HIGH) : 50;
+    int decay = ((decay_value * 328) >> 10) - 16;
     int crush_mask = ~((1 << ((crush * 31) >> 8)) - 1);           // bits dropped: 0 .. 12
     int hold = 1 + (crush >> 5);                                  // frames a sample is held: 1 .. 4
     int drive = d->drive;
@@ -432,8 +436,8 @@ static const unsigned DARK = OP1F_COLOUR(0x37, 0x3d, 0x42);
 static const unsigned COLOURS[4] = {OP1F_COLOUR(0x3c, 0x60, 0x87), OP1F_COLOUR(0x8a, 0x65, 0x3c),
                                     OP1F_COLOUR(0xa2, 0xa4, 0xa6), OP1F_COLOUR(0xe5, 0x28, 0x17)};
 static const int MIDDLES[4] = {60, 180, 300, 420};
-static const char LABELS[4][6] = {"tune", "decay", "tone", "snap"};
-static const char SHIFT_LABELS[4][6] = {"crush", "send", "", ""};
+static const char LABELS[4][6] = {"tune", "decay", "", "snap"};
+static const char SHIFT_LABELS[4][6] = {"crush", "decay", "", ""};
 static const char TYPES[4][6] = {"kick", "snare", "hat", "perc"};
 
 static volatile u32 shown_where, shown_how;
@@ -447,7 +451,7 @@ extern "C" void playloopkit_shown(unsigned where, unsigned how) {
     shown_how = how;
 }
 
-// Shift and the blue or ochre knob on this page: the struck key's crush or FX send. Everything else goes on to the
+// Shift and the blue or ochre knob on this page: the struck key's crush or decay. Everything else goes on to the
 // drum sampler's page, as it would without the pack (its knobs set the key's pitch, start, end and fade).
 extern "C" int playloopkit_input(const Op1fInput* e) OP1F_NAMED("playloopkit_input");
 extern "C" int playloopkit_input(const Op1fInput* e) {
@@ -520,22 +524,27 @@ static void paint(void* canvas, u32 where, u32 how, u32 shift) {
     if (!shift) {
         for (u32 i = 0; i < 4u; ++i) {
             int word = g_page_val[slot][i];
+            if (i == 2) continue;                         // tone is as designed: nothing to show
             if (i == 0) put_number(text, word >> 25, 1);
+            else if (i == 1) {                            // the key's own decay
+                int value = 50;
+                op1f_more_get(&op1f_card_playloopkit, ASK, where, (u32)DECAY0 + key - 1u, &value);
+                put_number(text, value, 0);
+            }
             else put_number(text, percent(word), 0);
             centred(canvas, MIDDLES[i], 124, text, COLOURS[i], 2);
             centred(canvas, MIDDLES[i], 144, LABELS[i], GREY, 1);
         }
         return;
     }
-    for (u32 i = 0; i < 2u; ++i) {                        // shift: the struck key's crush and FX send
+    for (u32 i = 0; i < 2u; ++i) {                        // shift: the struck key's crush and decay
         int value = 0;
-        u32 index = (i == 0 ? (u32)CRUSH0 : (u32)SEND0) + key - 1u;
+        u32 index = (i == 0 ? (u32)CRUSH0 : (u32)DECAY0) + key - 1u;
         if (op1f_more_get(&op1f_card_playloopkit, ASK, where, index, &value) == 0) put_number(text, value, 0);
         else { text[0] = '-'; text[1] = 0; }
         centred(canvas, MIDDLES[i], 124, text, COLOURS[i], 2);
         centred(canvas, MIDDLES[i], 144, SHIFT_LABELS[i], GREY, 1);
     }
-    centred(canvas, 360, 128, "send is for playloop fx", DIM, 1);
 }
 
 // The turns the input function took, set as the struck key's values (op1f_more_set: from the frame function only).
@@ -547,7 +556,7 @@ static void apply_turns(u32 where) {
         applied[i] += steps << 10;
         u32 key = g_page_key[(where - (u32)OP1F_PLACE_DRUM) & 7u];
         if (key == 0 || key > (u32)KEYS) continue;        // nothing struck yet: the turn is dropped
-        u32 index = (i == 0 ? (u32)CRUSH0 : (u32)SEND0) + key - 1u;
+        u32 index = (i == 0 ? (u32)CRUSH0 : (u32)DECAY0) + key - 1u;
         int value = 0;
         if (op1f_more_get(&op1f_card_playloopkit, ASK, where, index, &value) != 0) continue;
         op1f_more_set(&op1f_card_playloopkit, ASK, where, index, clampi(value + steps * 2, 0, VALUE_HIGH));   // 2 a step: 50 steps end to end
