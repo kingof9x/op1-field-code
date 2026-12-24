@@ -24,7 +24,7 @@
 // Values: knobs start, end, pitch, tempo; with shift play (loop or once), reverse, mode, volume.
 #include "build_r6e_card.h"
 #include "port.h"
-#include "screen.h"
+#include "clawd.h"
 
 typedef unsigned u32;
 typedef int i32;
@@ -336,23 +336,28 @@ extern "C" int timestretch_input(const Op1fInput* e) {
 static struct {
     u32 stood, refusal_said, twice, mark_said;
     u32 drop_said;
-    // The clip's outline for the slot on the page: 216 columns, built a few a frame.
+    // The clip's outline for the slot on the page: for each of 432 columns, the lowest and the highest of every frame
+    // in its span, in pixels above the middle. Read some thousand frames a picture until the clip is through.
     const short* data;
     u32 frames, stereo, place, built;
-    unsigned char peak[216];
+    u32 at, column_end, rest;           // the next frame to read, where its column ends, and the remainder carried
+    u32 each, over;                     // frames a column, and the remainder
+    i32 low, high;                      // of the column under way
+    signed char lowest[432], highest[432];
+    u32 heard, heard_ms;
 } page;
 
 static const char* const NAMES[VALUES] = {"start", "end", "pitch", "tempo", "play", "reverse", "mode", "volume"};
 
-// Tenths of a second of frames at 44.1 kHz.
-static int tenths(u32 frames) { return (int)port::udiv(frames + 2205u, 4410u); }
+// Hundredths of a second of frames at 44.1 kHz.
+static int hundredths(u32 frames) { return (int)port::udiv(frames + 220u, 441u); }
 
 static void value_text(u32 i, int v, u32 frames, screen::Text& t, int& fraction) {
     switch (i) {
         case START: case END: {
             fraction = v >> 5;
             const u32 at = (i == END && v >= 32767) ? frames : ((frames >> 5) * (u32)(v < 0 ? 0 : v)) >> 10;
-            t.fixed(tenths(at), 1).put(" s");
+            t.fixed(hundredths(at), 2).put(" s");
             break;
         }
         case PITCH:
@@ -371,26 +376,104 @@ static void value_text(u32 i, int v, u32 frames, screen::Text& t, int& fraction)
     }
 }
 
-// A few columns of the outline: the loudest of up to 32 frames read across each column's span.
-static void build_outline(u32 columns) {
-    if (!page.data || page.frames < 216u) return;
-    const u32 span = port::udiv(page.frames, 216u);
-    u32 hop = span >> 5;
-    if (!hop) hop = 1;
-    for (u32 n = 0; n < columns && page.built < 216u; ++n, ++page.built) {
-        const u32 first = page.built * span;
-        i32 most = 0;
-        for (u32 f = first; f < first + span; f += hop) {
-            i32 x = page.stereo ? (((i32)page.data[f * 2u] + (i32)page.data[f * 2u + 1u]) >> 1) : (i32)page.data[f];
-            if (x < 0) x = -x;
-            if (x > most) most = x;
+// The outline is the sample itself: 432 columns from x 24, a full-scale peak 40 pixels from the middle line, row 66.
+enum { LEFT = 24, COLUMNS = 432, MIDDLE = 66, TALL = 40, READ_A_PICTURE = 24576 };
+
+static void outline_begin(const Clip& c, u32 place, u32 frames) {
+    page.place = place;
+    page.data = c.data;
+    page.frames = frames;
+    page.stereo = c.stereo;
+    page.built = 0;
+    page.each = port::udiv(frames, (u32)COLUMNS);
+    page.over = frames - page.each * (u32)COLUMNS;
+    page.at = 0;
+    page.rest = page.over;
+    page.column_end = page.each;
+    page.low = 32767;
+    page.high = -32768;
+}
+
+// Column n spans the frames from n x frames / 432 to (n + 1) x frames / 432, to the frame; no frame is left out.
+static void outline_read(u32 budget) {
+    if (!page.data) return;
+    while (page.built < (u32)COLUMNS && budget) {
+        u32 end = page.column_end;
+        if (end <= page.at) end = page.at + 1u;                  // a clip of fewer frames than columns
+        if (end - page.at > budget) end = page.at + budget;
+        budget -= end - page.at;
+        i32 low = page.low, high = page.high;
+        const short* from = page.data;
+        for (u32 f = page.at; f < end; ++f) {
+            const i32 x = page.stereo ? ((i32)from[f * 2u] + (i32)from[f * 2u + 1u]) >> 1 : (i32)from[f];
+            if (x < low) low = x;
+            if (x > high) high = x;
         }
-        page.peak[page.built] = (unsigned char)(most >> 7);      // 0 to 255
+        page.low = low;
+        page.high = high;
+        page.at = end;
+        if (end < page.column_end) return;                       // the rest of this column with the next picture
+        page.lowest[page.built] = (signed char)((low * TALL + 16384) >> 15);
+        page.highest[page.built] = (signed char)((high * TALL + 16384) >> 15);
+        ++page.built;
+        page.at = page.column_end;
+        page.column_end += page.each;
+        page.rest += page.over;
+        if (page.rest >= (u32)COLUMNS) { page.rest -= (u32)COLUMNS; ++page.column_end; }
+        page.low = 32767;
+        page.high = -32768;
+    }
+}
+
+// The column a frame is drawn in.
+static int column_of(u32 frame, u32 frames) {
+    while (frames > 9900000u) { frame >>= 1; frames >>= 1; }
+    const u32 c = port::udiv(frame * (u32)COLUMNS, frames);
+    return LEFT + (int)(c < (u32)COLUMNS ? c : (u32)COLUMNS - 1u);
+}
+
+struct Ground { int operator()(int, int y) const { return y > 150 ? 128 : 77; } };
+
+// Clawd holds the two markers apart: `wide` across, `s` a unit, its feet on row 154.
+static void holder(void* canvas, u32 ms, int from, int to, int s, int wide, int playing) {
+    using namespace clawd;
+    int middle = (from + to) >> 1;
+    middle = clawd::clamp(middle, LEFT + (wide >> 1), LEFT + COLUMNS - (wide >> 1));
+    const int y = 154 - 10 * s, x = middle - (wide >> 1), hand = y + 4 * s, half = s >> 1;
+    const int pull = (sine(spin(ms, 2963)) + 8192) >> 14;
+    op1f_paint_box(canvas, from - 3, MIDDLE - TALL, 3, hand + 2 * s - MIDDLE + TALL, LIGHT_BLUE);
+    op1f_paint_box(canvas, from - 3, MIDDLE - TALL, 9, 4, LIGHT_BLUE);
+    op1f_paint_box(canvas, to, MIDDLE - TALL, 3, hand + 2 * s - MIDDLE + TALL, LIGHT_OCHRE);
+    op1f_paint_box(canvas, to - 6, MIDDLE - TALL, 9, 4, LIGHT_OCHRE);
+    if (from < x) {
+        op1f_paint_box(canvas, from, hand + pull, x - from, s, ORANGE);
+        op1f_paint_box(canvas, from - 5, hand + pull - half, 7, 2 * s, ORANGE);
+    }
+    if (to > x + wide) {
+        op1f_paint_box(canvas, x + wide, hand - pull, to - x - wide, s, ORANGE);
+        op1f_paint_box(canvas, to - 2, hand - pull - half, 7, 2 * s, ORANGE);
+    }
+    op1f_paint_box(canvas, x, y, wide, 8 * s, ORANGE);
+    for (int q = 1; q < 4; q += 2) {
+        op1f_paint_box(canvas, x + q * s, y + 8 * s, s, 2 * s, ORANGE);
+        op1f_paint_box(canvas, x + wide - (q + 1) * s, y + 8 * s, s, 2 * s, ORANGE);
+    }
+    int look = 0;                                                // its eyes follow the playhead
+    if (playing) {
+        const int off = (playing - middle) * 4;
+        if (off >= to - from) look = half;
+        else if (off <= from - to) look = -half;
+    }
+    const bool shut = blink(ms);
+    for (int i = 0; i < 2; ++i) {
+        const int ex = i ? x + wide - 3 * s : x + 2 * s;
+        if (shut) op1f_paint_box(canvas, ex - half, y + 3 * s, 2 * s, half, BLACK);
+        else op1f_paint_box(canvas, ex + look, y + 2 * s, s, 2 * s, BLACK);
     }
 }
 
 static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
-    (void)ms;
+    using namespace clawd;
     int value[VALUES];
     for (u32 i = 0; i < (u32)VALUES; ++i) {
         value[i] = 0;
@@ -398,60 +481,61 @@ static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
     }
     const Clip& c = clips[where & 7u];
     const u32 frames = c.frames;
-    if (page.place != where || page.data != c.data || page.frames != frames || page.stereo != c.stereo) {
-        page.place = where;
-        page.data = c.data;
-        page.frames = frames;
-        page.stereo = c.stereo;
-        page.built = 0;
-    }
-    build_outline(27);
-    // The clip: its outline, brighter between the markers, blue at the start, ochre at the end, white the playhead.
-    const int left = 24, mid = 90;
-    if (frames < 216u) {
-        op1f_paint_line(canvas, left, mid, 456, mid, 1, screen::FAINT);
-        const char* a = drop_ticket ? "dropping..." : "no clip";
-        op1f_paint_text(canvas, 240 - (screen::width(a, 2) >> 1), 56, a, screen::WHITE, 2);
-        const char* b = "lift a piece of tape, then press drop here";
-        op1f_paint_text(canvas, 240 - (screen::width(b, 1) >> 1), 112, b, screen::GREY, 1);
+    if (page.place != where || page.data != c.data || page.frames != frames || page.stereo != c.stereo) outline_begin(c, where, frames);
+    const u32 heard_now = heard[where & 7u];
+    if (heard_now != page.heard) { page.heard = heard_now; page.heard_ms = ms; }
+    Ground ground;
+    halftone(canvas, 148, 158, ground);
+    const bool stretch = value[MODE] > 0, reverse = value[REVERSE] > 0;
+    screen::Text tag;
+    if (frames < 64u) {                                          // as render: too short to play
+        op1f_paint_box(canvas, LEFT, MIDDLE, COLUMNS, 1, DIM);
+        op1f_paint_box(canvas, 150, MIDDLE - 14, 180, 28, BLACK);
+        centred(canvas, 240, MIDDLE - 7, drop_ticket ? "dropping..." : "no clip", WHITE, 2);
+        centred(canvas, 240, 92, "lift a piece of tape, then press drop here", GREY, 1);
+        Pose pose;
+        pose.left = pose.right = 2;
+        pose.eyes = drop_ticket ? HAPPY : blink(ms) ? SHUT : OPEN;
+        body(canvas, 216, 114, 4, pose);
+        tag.put(stretch ? "stretch" : "repitch");
     } else {
-        int low = 0, high = 0;
-        {
-            u32 l = ((frames >> 5) * (u32)(value[START] < 0 ? 0 : value[START])) >> 10;
-            u32 h = value[END] >= 32767 ? frames : ((frames >> 5) * (u32)(value[END] < 0 ? 0 : value[END])) >> 10;
-            if (l > h) { const u32 t = l; l = h; h = t; }
-            const u32 per = port::udiv(432u << 10, (frames >> 5) + 1u);     // pixels a 32 frames, Q10
-            low = left + (int)(((l >> 5) * per) >> 10);
-            high = left + (int)(((h >> 5) * per) >> 10);
-            const u32 heard_now = heard[where & 7u];
-            static u32 heard_seen, heard_ms;
-            if (heard_now != heard_seen) { heard_seen = heard_now; heard_ms = ms | 1u; }
-            for (u32 n = 0; n < page.built; ++n) {
-                const int x = left + (int)n * 2;
-                const int h2 = 1 + ((int)page.peak[n] * 44 >> 8);
-                op1f_paint_line(canvas, x, mid - h2, x, mid + h2, 1, (x >= low && x <= high) ? screen::GREY : screen::DIM);
-            }
-            op1f_paint_line(canvas, low, 38, low, 142, 2, screen::BLUE);
-            op1f_paint_line(canvas, high, 38, high, 142, 2, screen::OCHRE);
-            if (heard_ms && ms - heard_ms < 200u) {
-                const int x = left + (int)(((playhead[where & 7u] >> 5) * per) >> 10);
-                op1f_paint_line(canvas, x, 38, x, 142, 1, screen::WHITE);
-            }
+        outline_read((u32)READ_A_PICTURE);
+        // The part that plays, as render takes it.
+        u32 low = ((frames >> 5) * (u32)(value[START] < 0 ? 0 : value[START])) >> 10;
+        u32 high = value[END] >= 32767 ? frames : ((frames >> 5) * (u32)(value[END] < 0 ? 0 : value[END])) >> 10;
+        if (low > high) { const u32 t = low; low = high; high = t; }
+        if (high > frames) high = frames;
+        if (high - low < 64u) {
+            if (low + 64u <= frames) high = low + 64u;
+            else low = frames - 64u, high = frames;
         }
-        screen::Text info;
-        info.put("clip ").fixed(tenths(frames), 1).put(" s - ").put(value[PLAY] > 0 ? "once" : "loop");
-        if (value[REVERSE] > 0) info.put(" - rev");
-        op1f_paint_text(canvas, left, 148, info.s, screen::GREY, 1);
-        const char* mode = value[MODE] > 0 ? "timestretch" : "repitch";
-        op1f_paint_text(canvas, 456 - screen::width(mode, 1), 148, mode, screen::GREY, 1);
+        const int from = column_of(low, frames), to = column_of(high - 1u, frames) + 1;
+        const bool sounding = page.heard_ms && ms - page.heard_ms < 200u;
+        int head = 0;
+        if (sounding) {
+            const u32 at = playhead[where & 7u];
+            head = clawd::clamp(column_of(at < frames ? at : frames - 1u, frames), from, to - 1);
+        }
+        for (u32 n = 0; n < page.built; ++n) {
+            const int x = LEFT + (int)n, top = MIDDLE - page.highest[n];
+            const bool played = !sounding || (reverse ? x >= head : x <= head);
+            op1f_paint_box(canvas, x, top, 1, page.highest[n] - page.lowest[n] + 1, x < from || x >= to ? DIM : played ? LIGHT : MID);
+        }
+        if (sounding) op1f_paint_box(canvas, head, MIDDLE - TALL, 1, 2 * TALL + 1, RED);
+        // Stretched, Clawd grows with the part; as a tape it is big when low and small when high.
+        const int semitone = value[PITCH];
+        const int s = stretch || (semitone <= 12 && semitone > -12) ? 4 : semitone > 12 ? 2 : 6;
+        const int wide = stretch ? clawd::clamp((((to - from) * 17 + 128) >> 8) << 2, 48, 112) : 12 * s;
+        holder(canvas, ms, from, to, s, wide, head);
+        tag.fixed(hundredths(frames), 2).put(" s  ").put(reverse ? "rev " : "").put(stretch ? "stretch" : "repitch");
     }
-    screen::header(canvas, "timestretch", shift != 0, (how & (u32)OP1F_SHOWN_OFF) != 0);
+    clawd::header(canvas, "timestretch", tag.s, shift != 0, (how & (u32)OP1F_SHOWN_OFF) != 0);
     const u32 first = shift ? 4u : 0u;
     for (u32 k = 0; k < 4u; ++k) {
         screen::Text t;
         int fraction = 0;
         value_text(first + k, value[first + k], frames, t, fraction);
-        screen::slot(canvas, k, NAMES[first + k], fraction, t.s);
+        clawd::slot(canvas, k, NAMES[first + k], fraction, t.s);
     }
 }
 

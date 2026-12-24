@@ -18,7 +18,10 @@ The models, in order: csaw mrph swsq fold buzz sqsb swsb sqsy swsy saw3 sqr3 tri
 zbpf zhpf vosm vowl vfof harm fm fbfm wtfm pluk bowd blow flut bell drum kick cymb snar wtbl wmap wlin wtx4 nois twnq
 clkn clou prtc qpsk. Macro Osc's [README](machine/README.md) says what each does.
 
-The page shows the model's name, large, with its number, and a trace of the sound as it plays.
+The page shows the model's name, large, over Clawd wearing a braid on each side. Timbre opens the braids, color twists
+them, FM shakes them, drift bends them, bits and rate step them, and they move with the level of the sound.
+
+![The macro osc page](../docs/screens/macroosc.png)
 
 ## How it is ported
 

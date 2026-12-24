@@ -18,8 +18,11 @@ Pick it on a synth sound with **shift + T1**, then **blot**. Its sounds are in t
 **Accent** is how hard you play: notes at velocity 100 and up sweep the filter further, decay faster and play louder.
 **Slide** is the OP-1's own portamento. Its sounds use legato play mode with a short glide, so overlapping notes slide.
 
-The page shows the oscillator on the left, from saw to square, and the filter envelope on the right, shorter with
-decay, with a dot riding it as the newest note plays.
+The page is Clawd painting an ink blot. Cutoff is the blot's size, resonance how far its arms reach, wave the shape of
+the arms from saw to square, and drive how thick the ink is. The newest note's own filter envelope swells it, as far as
+env mod lets it, and an accented note turns its heart red.
+
+![The blot page](../docs/screens/blot.png)
 
 ## How it is ported
 

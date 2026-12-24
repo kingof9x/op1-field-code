@@ -5,7 +5,7 @@ shows up in the synth engine list (**shift + T1** on a synth sound), beside the 
 
 | Folder | Engine | What it is |
 | --- | --- | --- |
-| [acidrain](acidrain) | acid rain | A TB-303 voice (Open303, from Acid Rain for the OP-XY), with accent and slide. Its page is a smiley under water |
+| [acidrain](acidrain) | acid rain | A TB-303 voice (Open303, from Acid Rain for the OP-XY), with accent and slide. Its page is Clawd in the rain under a smiley umbrella |
 | [blot](blot) | blot | The original OP-1's acid engine, from its released source, with its filter and waveshaper |
 | [macroosc](macroosc) | macro osc | Mutable Instruments Braids' 47 models (Macro Osc for the OP-XY), with FM, bits, rate and drift |
 | [timestretch](timestretch) | timestretch | Plays a clip lifted from the tape: like a tape, or timestretched to the project tempo |
@@ -49,7 +49,7 @@ python build.py test       # PC tests (Linux or macOS, g++ with -m32): out/test
 ```
 
 `common/` holds what the engines share: the OP-XY SDK headers the ported engines use, the 44.1 to 88.2 kHz
-upsampler (`port.h`), the page's drawing helpers (`screen.h`) and the PC stand-ins for the tests.
+upsampler (`port.h`), the page's drawing helpers (`screen.h`, and `clawd.h` for Clawd and the scenery) and the PC stand-ins for the tests.
 
 ## Licences
 

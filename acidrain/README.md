@@ -20,9 +20,11 @@ Acid Rain's [README](https://github.com/frankoooooooo/acid-rain/blob/346a0de/REA
 **Play it mono.** Its sounds set the play mode to mono with no portamento: Acid Rain slides by itself.
 Accent, slide and the rain share one state across every sound that plays acid rain, so play it on one sound at a time.
 
-The page is a smiley on the floor under water. Each note drops in and sends out rings: cutoff sets their spacing,
-reso how many, env mod how bright, decay how long they last. Accents turn the eyes to bolts. The dots under the face
-are the last sixteen notes: red ones were accented, joined ones slid.
+The page is Clawd in the rain under a smiley umbrella. Each note makes it hop and sends a ring out over the water:
+cutoff sets the rings' spacing, reso how many, decay how long they last. Dew thickens the rain, env mod slants it, and
+an accented note strikes lightning.
+
+![The acid rain page](../docs/screens/acidrain.png)
 
 ## How it is ported
 
