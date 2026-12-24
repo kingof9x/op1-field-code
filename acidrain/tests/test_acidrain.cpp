@@ -61,6 +61,10 @@ int main(int argc, char** argv) {
             host_paint_file = 0;
         }
     }
+    {
+        Op1fFrame fr = {40, 1, 0, 0, 0, 0, 0, &op1f_card_acidrain, 0, (void*)1};
+        host_check_page(acidrain_frame, fr, 400, 900, "acidrain");
+    }
     printf(host_failures ? "%d check(s) failed\n" : "all checks passed\n", host_failures);
     return host_failures ? 1 : 0;
 }

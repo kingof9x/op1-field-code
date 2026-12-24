@@ -2,7 +2,9 @@
 // of its own in the middle, and the four knob values along the bottom in the OP-1 Field's knob colours: blue,
 // ochre, grey, red. While shift is held, the four slots show the values shift and the knobs turn.
 #pragma once
+#ifndef OP1F_COLOUR            // a sequencer brings its own level's header first
 #include "build_r6e_card.h"
+#endif
 
 namespace screen {
 typedef unsigned u32;

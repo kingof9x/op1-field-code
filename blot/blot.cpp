@@ -9,11 +9,12 @@
  * Values: knobs cutoff, resonance, env mod, decay; with shift wave (saw .. square), accent amount, drive. Accent is
  * played: notes of velocity 100 and up. Slide is the unit's own portamento in mono or legato play mode.
  *
- * The page: the oscillator on the left, morphing from saw to square with wave, and the filter envelope on the right,
- * shorter with decay, a dot riding it as the newest note plays. */
+ * The page: Clawd paints an ink blot: cutoff its size, resonance its arms' reach, wave their shape, drive the ink's
+ * thickness, and the newest note's filter envelope swells it. */
 #include "build_r6e_card.h"
 #include "blot_dsp.h"
-#include "screen.h"
+#include "clawd.h"
+#include "scene_tables.h"
 
 typedef unsigned u32;
 
@@ -29,7 +30,7 @@ struct VoiceMemory {
 };
 
 static volatile int env_seen;          /* the newest note's filter envelope, Q15, for the page */
-static volatile u32 newest_owner;
+static volatile u32 newest_owner, heard, begins, accented;   /* blocks of that note, notes begun, and whether it is accented */
 
 extern "C" void blot_render(const Op1fVoiceBlock* now) OP1F_NAMED("blot_render");
 extern "C" void blot_render(const Op1fVoiceBlock* now) {
@@ -46,6 +47,7 @@ extern "C" void blot_render(const Op1fVoiceBlock* now) {
         m->voice.gate = 1;
         m->begun = 1;
         newest_owner = owner;
+        begins = begins + 1u;
     }
     if (now->events & (u32)OP1F_VOICE_ENDS) m->voice.gate = 0;
     if (!m->begun) {
@@ -64,7 +66,11 @@ extern "C" void blot_render(const Op1fVoiceBlock* now) {
     int16_t sound[FRAMES];
     ac_render(&m->voice, sound, params, inc, vg);
     for (u32 k = 0; k < (u32)FRAMES; ++k) out[k] = (int)sound[k] << 16;
-    if (owner == newest_owner) env_seen = m->voice.env >> 9;
+    if (owner == newest_owner) {
+        env_seen = m->voice.env >> 9;
+        accented = m->voice.acc ? 1u : 0u;
+        heard = heard + 1u;
+    }
 }
 
 extern "C" void blot_reset(unsigned slot, unsigned voice, void* state) OP1F_NAMED("blot_reset");
@@ -79,7 +85,7 @@ extern "C" void blot_reset(unsigned slot, unsigned voice, void* state) {
 /* ---------------------------------------------------------------- the page */
 
 static volatile u32 shown_where, shown_how;
-static struct { u32 stood, refusal_said, twice; } page;
+static struct { u32 stood, refusal_said, twice, heard, heard_at, begins, begun_at; } page;
 
 extern "C" void blot_shown(unsigned where, unsigned how) OP1F_NAMED("blot_shown");
 extern "C" void blot_shown(unsigned where, unsigned how) {
@@ -127,40 +133,91 @@ static void value_text(u32 i, int v, screen::Text& t, int& fraction) {
     }
 }
 
-static void paint(void* canvas, u32 shift, u32 where, u32 how) {
+/* Clawd paints an ink blot, folded down its middle. cutoff is its size, resonance how far its arms reach, wave bends
+ * each arm from a saw's tooth to a square's; the note's own filter envelope swells it, as far as env mod lets it, and
+ * drive thickens the ink. An accent turns its heart red. */
+static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
+    using namespace clawd;
     int value[VALUES];
     for (u32 i = 0; i < (u32)VALUES; ++i) {
         value[i] = 0;
         if (op1f_param_heard(&op1f_card_blot, ASK, where, i, &value[i]) != 0) value[i] = 0;
+        if (value[i] < 0) value[i] = 0;
     }
-    /* The oscillator: three cycles across 30..220, saw minus a shifted saw times wave (blot's own sum). */
-    const int wave = value[WAVE] < 0 ? 0 : value[WAVE];
-    op1f_paint_text(canvas, 30, 40, wave < 330 ? "wave: saw" : wave > 32437 ? "wave: square" : "wave: saw to square", screen::GREY, 1);
-    int px = 0, py = 0;
-    for (int x = 0; x <= 189; ++x) {
-        const int ph = (x * 1387) & 65535;                     /* 3 cycles over 190 px: 65536 x 3 / 190 */
-        const int saw1 = 32767 - ph, saw2 = 32767 - ((ph + 32768) & 65535);
-        const int y0 = saw1 - ((saw2 * wave) >> 15);           /* about +-32767 x (1 + wave) */
-        const int y = 95 - ((y0 * 30) >> 16);
-        if (x) op1f_paint_line(canvas, 30 + px, py, 30 + x, y, 2, screen::BLUE);
-        px = x;
-        py = y;
+    if (heard != page.heard) { page.heard = heard; page.heard_at = ms; }
+    if (begins != page.begins) { page.begins = begins; page.begun_at = ms; }
+    const u32 since = page.begun_at ? ms - page.begun_at : 9999u;
+    const int env = page.heard_at && ms - page.heard_at < 120u ? env_seen : 0;
+    const int accent = value[ACCENT] > 0 ? value[ACCENT] : 20000;
+    const int red_to = accented && since < 240u ? 26 + ((accent * 108) >> 15) : 0;
+
+    struct Floor { int operator()(int, int y) const { return y > 150 ? 141 : y > 140 ? 102 : 51; } } floor;
+    halftone(canvas, 132, 158, floor);
+
+    /* one over the blot's reach at 64 angles, straight up to straight down */
+    int swell = (((env * (value[ENVMOD] >> 1)) >> 14) * 24) >> 15;
+    if (accented) swell += (swell * accent) >> 17;
+    const int size = 24 + ((value[CUTOFF] * 22) >> 15) + swell, reach = 1966 + (value[RESONANCE] >> 2);
+    u32 over[64];
+    for (int i = 0; i < 64; ++i) {
+        const int u = (i * 3584 + 9830) & 65535, saw = 16384 - (u >> 1), square = u < 32768 ? 16384 : -16384;
+        const int bend = saw + (((square - saw) * (value[WAVE] >> 1)) >> 14);
+        const int f = 16384 + ((((reach * bend) >> 14) * 13107) >> 14) + ((sine(i * 2048 + 13107) * 1638) >> 14);
+        over[i] = clawd::udiv(1u << 20, (u32)((size * f) >> 10));
     }
-    /* The filter envelope: e^(-t / decay) over 400 ms across 260..450. */
-    op1f_paint_text(canvas, 260, 40, "filter envelope", screen::GREY, 1);
-    const int tau = decay_ms(value[DECAY]);
-    const u32 step = port_udiv(35232153u, (u32)(tau > 0 ? tau : 1));   /* per px (2.1 ms): 2^24 x 2.1 / tau, Q24 */
-    int env = 1 << 24;
-    py = 60;
-    for (int x = 1; x <= 190; ++x) {
-        env -= ((env >> 12) * (int)(step >> 4)) >> 8;      /* as blot steps its own envelope: no 64-bit product */
-        const int y = 130 - ((env >> 9) * 70 >> 15);
-        op1f_paint_line(canvas, 260 + x - 1, py, 260 + x, y, 2, screen::RED);
-        py = y;
+    static const unsigned INKS[Field::COLOURS] = {BLUE, LIGHT_BLUE, RED, RED, RED, RED};
+    static const char INK[7] = ".:*o8#";
+    const int thick = 819 + ((value[DRIVE] * 1280) >> 15);
+    field.clear();
+    for (int r = 0; r < 16; ++r)
+        for (int h = 0; h < 24; ++h) {
+            const int d = (int)(((u32)INK_FAR[r][h] * over[INK_ANGLE[r][h]]) >> 8);   /* 256 at the blot's edge */
+            const int grain = scatter(h + 24, r);
+            if (d < 256) {
+                const int k = clamp((((256 - d) * thick) >> 16) + ((grain * 282 + (((256 - d) * thick) & 65535)) >> 16), 0, 5);
+                const int ink = d < red_to ? 2 : k > 3 ? 1 : 0;
+                field.put(24 + h, r, INK[k], ink);
+                field.put(23 - h, r, INK[k], ink);
+            } else if (d < 384 && scatter(h + 24, r + 40) < 23) {
+                field.put(24 + h, r, grain < 128 ? '.' : 'o', 0);
+                field.put(23 - h, r, grain < 128 ? '.' : 'o', 0);
+            }
+        }
+    for (int y = 26; y < 156; y += 8) op1f_paint_box(canvas, 300, y, 1, 4, DIM);
+    field.paint(canvas, 156, 26, INKS);
+
+    /* Clawd lunges at the paper with the brush for each note, quickly there and slower back; the brush's tip goes
+     * furthest. Between notes it looks about. */
+    const int dab = since < 70u ? slowing(((int)since * 936) >> 8) : since < 330u ? 256 - slowing(((int)(since - 70u) * 252) >> 8) : 0;
+    Pose pose;
+    pose.right = NO_ARM;
+    pose.eyes = blink(ms) ? SHUT : OPEN;
+    pose.gaze_x = 2;
+    if (dab) {
+        lean(pose, dab, 6);
+        pose.sway += (dab * 5) >> 8;
+        pose.lift -= (dab * 7) >> 8;
     }
-    const int lv = env_seen;
-    if (lv > 0) op1f_paint_box(canvas, 446, 130 - ((lv * 70) >> 15) - 3, 6, 6, screen::WHITE);
-    screen::header(canvas, "blot", shift != 0, (how & (u32)OP1F_SHOWN_OFF) != 0);
+    idle(pose, since > 330u ? since : 0u, 6);
+    body(canvas, 54, 92, 6, pose);
+    const int x = 54 + pose.sway, y = 92 - pose.lift, hand = y + pose.tilt, tip = (dab * 10) >> 8;
+    op1f_paint_box(canvas, x + 72, hand + 24, 6, 12, ORANGE);
+    op1f_paint_box(canvas, x + 78, hand + 18, 6, 12, ORANGE);
+    for (int i = 0; i < 9; ++i) op1f_paint_box(canvas, x + 72 + i * 4 + ((i * tip) >> 4), hand + 30 - i * 4 + ((i * tip) >> 3), 5, 5, OCHRE);
+    const int bx = x + 107 + (tip >> 1), by = hand - 12 + tip;
+    op1f_paint_box(canvas, bx, by, 8, 8, GREY);
+    op1f_paint_box(canvas, bx + 6, by - 9 + (tip >> 1), 10, 11, LIGHT_BLUE);
+    op1f_paint_box(canvas, bx + 12, by - 14 + tip, 7, 7, LIGHT_BLUE);
+    const int hat = pose.tilt >> 1;
+    op1f_paint_box(canvas, x + 18 - hat, y - 9, 36, 9, DIM);                  /* the beret */
+    op1f_paint_box(canvas, x + 12, y - 3 - (pose.tilt > 0 ? pose.tilt : 0), 24, 4, DIM);
+    op1f_paint_box(canvas, x + 36, y - 3 + (pose.tilt < 0 ? pose.tilt : 0), 24, 4, DIM);
+    op1f_paint_box(canvas, x + 33 - hat, y - 12, 6, 3, DIM);
+    op1f_paint_box(canvas, x + 3, y + 39 - pose.tilt, 6, 6, BLUE);
+    op1f_paint_box(canvas, x + 54, y + 36 + pose.tilt, 3, 6, BLUE);
+
+    clawd::header(canvas, "blot", value[WAVE] < 330 ? "saw" : value[WAVE] > 32437 ? "square" : "saw to square", shift != 0,
+                  (how & (u32)OP1F_SHOWN_OFF) != 0);
     const u32 first = shift ? 4u : 0u;
     for (u32 k = 0; k < 4u; ++k) {
         const u32 i = first + k;
@@ -168,7 +225,7 @@ static void paint(void* canvas, u32 shift, u32 where, u32 how) {
         screen::Text t;
         int fraction = 0;
         value_text(i, value[i], t, fraction);
-        screen::slot(canvas, k, NAMES[i], fraction, t.s);
+        clawd::slot(canvas, k, NAMES[i], fraction, t.s);
     }
 }
 
@@ -184,5 +241,5 @@ extern "C" void blot_frame(const Op1fFrame* now) {
     }
     if (!page.twice && &op1f_extra_engine_twice != 0) page.twice = op1f_extra_engine_twice(&op1f_card_blot, "blot") ? 1u : 0u;
     const u32 how = shown_how, where = shown_where;
-    if (now->page == &op1f_card_blot && now->canvas != 0 && (how & (u32)OP1F_SHOWN_UP)) paint(now->canvas, now->shift, where, how);
+    if (now->page == &op1f_card_blot && now->canvas != 0 && (how & (u32)OP1F_SHOWN_UP)) paint(now->canvas, now->ms | 1u, now->shift, where, how);
 }

@@ -82,7 +82,7 @@ def build(names):
         src, dst = os.path.join(ROOT, name), os.path.join(OF, name)
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns("tests", "*.md"))
-        for f in ("port.h", "screen.h"):
+        for f in ("port.h", "screen.h", "clawd.h", "scene_tables.h"):
             shutil.copy(os.path.join(ROOT, "common", f), dst)
         recipe = f"{name}/recipe.json"
         card = json.load(open(os.path.join(src, "recipe.json")))["sources"][-1]
@@ -135,7 +135,8 @@ def test(names):
             if page.startswith(name) and page.endswith(".page"):
                 base = os.path.join(where, page[:-5])
                 try:
-                    subprocess.run([sys.executable, os.path.join(ROOT, "common", "host", "preview.py"), base + ".page", base + ".png"], check=True)
+                    subprocess.run([sys.executable, os.path.join(ROOT, "common", "host", "preview.py"), base + ".page", base + ".png",
+                                    os.path.join(OF, "module", "build_r6b_paint.cpp")], check=True)
                 except Exception as e:
                     print("no preview:", e)
     if failed:
