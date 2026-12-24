@@ -49,6 +49,10 @@ int main(int argc, char** argv) {
             host_paint_file = 0;
         }
     }
+    {
+        Op1fFrame fr = {40, 1, 0, 0, 0, 0, 0, &op1f_card_blot, 0, (void*)1};
+        host_check_page(blot_frame, fr, 400, 900, "blot");
+    }
     printf(host_failures ? "%d check(s) failed\n" : "all checks passed\n", host_failures);
     return host_failures ? 1 : 0;
 }

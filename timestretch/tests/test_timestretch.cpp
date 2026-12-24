@@ -239,6 +239,45 @@ int main(int argc, char** argv) {
             if (f == 0) heard[0] = heard[0] + 1u;
         }
     }
+    // The outline is the sample: every column's lowest and highest frame, for clips long, short and stereo.
+    {
+        const unsigned lengths[] = {88200, 100, 431, 433, 1000003, 264600};
+        for (unsigned n = 0; n < 6; ++n) {
+            const bool stereo = n == 5;
+            host_clip.clear();
+            host_clip_stereo = stereo;
+            unsigned seed = 12345u + n;
+            for (unsigned f = 0; f < lengths[n] * (stereo ? 2u : 1u); ++f) {
+                seed = seed * 1664525u + 1013904223u;
+                const double swell = std::sin(f * 9.0 / lengths[n]);
+                host_clip.push_back((seed >> 20) == 7u ? (short)-32768 : (short)((int)(short)(seed >> 16) * swell * 0.6));
+            }
+            drop(0);
+            Op1fFrame fr = {40, 1, 3000, 0, 0, 0, 0, &op1f_card_timestretch, 0, (void*)1};
+            timestretch_shown(0, OP1F_SHOWN_UP);
+            int pictures = 0;
+            for (; pictures < 100 && (pictures == 0 || page.built < 432u); ++pictures) timestretch_frame(&fr);
+            int wrong = page.built == 432u ? 0 : 1000;
+            for (unsigned c = 0; c < 432u; ++c) {
+                const unsigned a = (unsigned)((unsigned long long)c * lengths[n] / 432u);
+                unsigned b = (unsigned)((unsigned long long)(c + 1u) * lengths[n] / 432u);
+                if (b <= a) b = a + 1u;
+                double low = 1e9, high = -1e9;
+                for (unsigned f = a; f < b; ++f) {
+                    const double x = stereo ? std::floor((host_clip[f * 2] + host_clip[f * 2 + 1]) / 2.0) : host_clip[f];
+                    if (x < low) low = x;
+                    if (x > high) high = x;
+                }
+                if (std::fabs(page.lowest[c] - low * 40 / 32768) > 0.501 || std::fabs(page.highest[c] - high * 40 / 32768) > 0.501) ++wrong;
+            }
+            HOST_CHECK(wrong == 0, "the outline of %u frames%s is the sample's, column for column (%d off, %d pictures)", lengths[n],
+                       stereo ? " in stereo" : "", wrong, pictures);
+        }
+    }
+    {
+        Op1fFrame fr = {40, 1, 0, 0, 0, 0, 0, &op1f_card_timestretch, 0, (void*)1};
+        host_check_page(timestretch_frame, fr, 400, 900, "timestretch");
+    }
     printf(host_failures ? "%d checks failed\n" : "all checks passed\n", host_failures);
     return host_failures ? 1 : 0;
 }

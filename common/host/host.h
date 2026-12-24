@@ -9,20 +9,31 @@
 #include <string>
 
 static FILE* host_paint_file = 0;
+static int host_paint_calls = 0;               // op1f_paint_ calls so far, for the tests that count a picture's
 static int host_values[8][8];
 
 extern "C" void op1f_paint_box(void*, int x, int y, int w, int h, unsigned colour) {
+    ++host_paint_calls;
     if (host_paint_file) fprintf(host_paint_file, "box %d %d %d %d %u\n", x, y, w, h, colour);
 }
 extern "C" void op1f_paint_line(void*, int x0, int y0, int x1, int y1, int width, unsigned colour) {
+    ++host_paint_calls;
     if (host_paint_file) fprintf(host_paint_file, "line %d %d %d %d %d %u\n", x0, y0, x1, y1, width, colour);
 }
 extern "C" int op1f_paint_text(void*, int x, int y, const char* text, unsigned colour, int scale) {
+    ++host_paint_calls;
     if (host_paint_file) fprintf(host_paint_file, "text %d %d %d %u %s\n", x, y, scale, colour, text);
     int n = (int)strlen(text);
     return n ? (6 * n - 1) * scale : 0;
 }
-extern "C" void op1f_paint_block(void*, int, int, int, int, const unsigned short*, int, int) {}
+extern "C" void op1f_paint_block(void*, int x, int y, int w, int h, const unsigned short* pixels, int stride, int key) {
+    ++host_paint_calls;
+    if (!host_paint_file) return;
+    fprintf(host_paint_file, "block %d %d %d %d %d ", x, y, w, h, key);
+    for (int r = 0; r < h; ++r)
+        for (int c = 0; c < w; ++c) fprintf(host_paint_file, "%04x", pixels[r * stride + c]);
+    fprintf(host_paint_file, "\n");
+}
 extern "C" void op1f_paint_mask(void*, int, int, int, int, const unsigned char*, int, unsigned) {}
 extern "C" int op1f_param_heard(const Op1fCard*, unsigned, unsigned place, unsigned index, int* out) {
     *out = host_values[place & 7][index & 7];
@@ -62,3 +73,16 @@ static HostStats host_stats(const std::vector<int>& frames) {
 
 static int host_failures = 0;
 #define HOST_CHECK(cond, ...) do { if (!(cond)) { ++host_failures; printf("FAIL: " __VA_ARGS__); printf("\n"); } else { printf("ok: " __VA_ARGS__); printf("\n"); } } while (0)
+
+// Paints `pictures` pictures 16 ms apart, some from a clock about to wrap, and checks none takes more than `most` calls.
+static void host_check_page(void (*frame)(const Op1fFrame*), Op1fFrame f, int pictures, int most, const char* name) {
+    int worst = 0;
+    for (int k = 0; k < pictures; ++k) {
+        f.ms = (k & 1 ? 0u : 0xffffff00u) + (unsigned)(k >> 1) * 16u;
+        f.shift = (k >> 2) & 1;
+        const int before = host_paint_calls;
+        frame(&f);
+        if (host_paint_calls - before > worst) worst = host_paint_calls - before;
+    }
+    HOST_CHECK(worst > 20 && worst <= most, "%s: a picture takes at most %d paint calls (%d allowed)", name, worst, most);
+}

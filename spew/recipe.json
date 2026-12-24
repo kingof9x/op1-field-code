@@ -1,0 +1,68 @@
+{
+  "about": "spew: an effect in the unit's own lists of effects (a sound's, shift and T3, and the master's): a short feedback delay, soft-clipped inside its loop, whose time jumps on every step of the tempo to a metallic ring or a stutter of a 32nd or 16th note. Chaos, feedback, the step's rate and mix on the four knobs. It stands on the unit's grid; switched off, the input closes, the feedback drops and what is in it rings out. 128 KiB of working memory a place. Its page shows Clawd spewing blocks. It changes no place of the firmware and needs the base.",
+  "name": "spew",
+  "version": 1,
+  "interface": 1,
+  "build": "build_spew",
+  "sources": [
+    "spew/spew.cpp",
+    "spew/spew_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "spew_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "asks": [
+      {
+        "kind": "effect",
+        "name": "spew",
+        "rides": "grid",
+        "mono": false,
+        "tails": true,
+        "cycles": 55000,
+        "state_bytes": 131072,
+        "state_align": 4,
+        "process": "spew_process",
+        "reset": null,
+        "shown": "spew_shown",
+        "wagons": true,
+        "params": [
+          {
+            "name": "chaos",
+            "low": 0,
+            "high": 100,
+            "start": 50
+          },
+          {
+            "name": "feedback",
+            "low": 0,
+            "high": 100,
+            "start": 55
+          },
+          {
+            "name": "rate",
+            "low": 0,
+            "high": 2,
+            "start": 1
+          },
+          {
+            "name": "mix",
+            "low": 0,
+            "high": 100,
+            "start": 100
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

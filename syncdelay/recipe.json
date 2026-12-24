@@ -1,0 +1,68 @@
+{
+  "about": "sync delay: an effect in the unit's own lists of effects (a sound's, shift and T3, and the master's): clean repeats in time with the tempo that bounce left and right. Time (eleven note lengths, triplets and dotted among them), feedback, spread and mix on the four knobs. It stands on the unit's delay; switched off, its repeats ring out. 512 KiB of working memory a place. Its page shows Clawd and a row of its echoes. It changes no place of the firmware and needs the base.",
+  "name": "syncdelay",
+  "version": 1,
+  "interface": 1,
+  "build": "build_syncdelay",
+  "sources": [
+    "syncdelay/syncdelay.cpp",
+    "syncdelay/syncdelay_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "syncdelay_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "asks": [
+      {
+        "kind": "effect",
+        "name": "sync delay",
+        "rides": "delay",
+        "mono": false,
+        "tails": true,
+        "cycles": 55000,
+        "state_bytes": 524288,
+        "state_align": 4,
+        "process": "syncdelay_process",
+        "reset": null,
+        "shown": "syncdelay_shown",
+        "wagons": true,
+        "params": [
+          {
+            "name": "time",
+            "low": 0,
+            "high": 10,
+            "start": 7
+          },
+          {
+            "name": "feedback",
+            "low": 0,
+            "high": 95,
+            "start": 45
+          },
+          {
+            "name": "spread",
+            "low": 0,
+            "high": 100,
+            "start": 100
+          },
+          {
+            "name": "mix",
+            "low": 0,
+            "high": 100,
+            "start": 30
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

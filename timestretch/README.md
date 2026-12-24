@@ -26,7 +26,12 @@ Mono and stereo sounds both work (a stereo clip plays as mono). Up to 12 s (mono
 in repitch mode it speeds up or slows down like a tape, in timestretch mode only its timing changes. Set it to the
 project's tempo to hear the clip as it was.
 
-The page shows the clip's outline, the start marker in blue, the end marker in ochre and the playhead in white.
+The page draws the clip itself: each of 432 columns runs from the lowest to the highest of every frame in its span, so
+no peak is missed. A long clip's outline fills in over a second or so after a drop. The start marker is blue, the end
+marker ochre and the playhead red. Clawd holds the markers apart: it widens with the part in stretch, and in repitch it
+is big for low pitches and small for high ones.
+
+![The timestretch page](../docs/screens/timestretch.gif)
 
 ## How it is made
 

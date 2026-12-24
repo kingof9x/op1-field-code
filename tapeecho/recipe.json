@@ -1,0 +1,68 @@
+{
+  "about": "tape echo: an effect in the unit's own lists of effects (a sound's, shift and T3, and the master's): a tape echo in time with the tempo. Its repeats pass a tone filter and a soft clip each time round, its pitch wanders a little, and a new time is slid to as a tape machine slides. Time, feedback, tone and mix on the four knobs. It stands on the unit's delay; switched off, its repeats ring out. 256 KiB of working memory a place. Its page shows Clawd at a tape machine. It changes no place of the firmware and needs the base.",
+  "name": "tapeecho",
+  "version": 1,
+  "interface": 1,
+  "build": "build_tapeecho",
+  "sources": [
+    "tapeecho/tapeecho.cpp",
+    "tapeecho/tapeecho_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "tapeecho_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "asks": [
+      {
+        "kind": "effect",
+        "name": "tape echo",
+        "rides": "delay",
+        "mono": false,
+        "tails": true,
+        "cycles": 45000,
+        "state_bytes": 262144,
+        "state_align": 4,
+        "process": "tapeecho_process",
+        "reset": null,
+        "shown": "tapeecho_shown",
+        "wagons": true,
+        "params": [
+          {
+            "name": "time",
+            "low": 0,
+            "high": 10,
+            "start": 7
+          },
+          {
+            "name": "feedback",
+            "low": 0,
+            "high": 98,
+            "start": 55
+          },
+          {
+            "name": "tone",
+            "low": 0,
+            "high": 100,
+            "start": 35
+          },
+          {
+            "name": "mix",
+            "low": 0,
+            "high": 100,
+            "start": 35
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
