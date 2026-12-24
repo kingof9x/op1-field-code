@@ -29,7 +29,7 @@ using namespace clawd;
 enum { ASK = 0, VALUES = 4 };
 enum { CHAOS = 0, FEEDBACK = 1, RATE = 2, MIX = 3 };
 enum { STATE_BYTES = 131072, HEAD_BYTES = 256, LINE = (STATE_BYTES - HEAD_BYTES) / 4 };
-static_assert(sizeof(fxc_spew) <= HEAD_BYTES && LINE > FXC_SPEW_LONGEST, "the head fits, and the lines hold the longest stutter");
+static_assert(sizeof(fxc_spew) <= HEAD_BYTES && (int)LINE > (int)FXC_SPEW_LONGEST, "the head fits, and the lines hold the longest stutter");
 static const unsigned char STEP_TICKS[3] = {48, 24, 12};
 static const char STEP_NAME[3][6] = {"1/8", "1/16", "1/32"};
 
