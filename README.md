@@ -12,6 +12,19 @@ shows up in the synth engine list (**shift + T1** on a synth sound), beside the 
 
 Each folder's README lists its knobs and where it came from.
 
+## Effects
+
+Three effects in time with the tempo, in the unit's effect lists (**shift + T3** on a sound, or the master's on the mixer):
+
+| Folder | Effect | What it is |
+| --- | --- | --- |
+| [syncdelay](syncdelay) | sync delay | Clean repeats that bounce left and right |
+| [tapeecho](tapeecho) | tape echo | A tape echo: repeats that darken, pitch slides, a little wobble |
+| [spew](spew) | spew | A glitch delay that jumps on every step to a metallic ring or a stutter |
+
+Their sound code is `common/fxcore.h`, shared with the original OP-1 and OP-XY builds in
+[op-1-synths-by-claude](https://github.com/kingof9x/op-1-synths-by-claude). Not yet run on a unit.
+
 **Made for OS 1.7.3 with open-field installed.** open-field changes how the unit's firmware runs. It can stop the
 unit from starting and void its warranty: use it at your own risk, and keep the
 [open-field](https://github.com/LaP0573/open-field) instructions for getting back to stock at hand. Timestretch needs

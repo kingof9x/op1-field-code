@@ -82,7 +82,7 @@ def build(names):
         src, dst = os.path.join(ROOT, name), os.path.join(OF, name)
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns("tests", "*.md"))
-        for f in ("port.h", "screen.h", "clawd.h", "scene_tables.h"):
+        for f in ("port.h", "screen.h", "clawd.h", "scene_tables.h", "fx.h", "fxcore.h"):
             shutil.copy(os.path.join(ROOT, "common", f), dst)
         recipe = f"{name}/recipe.json"
         card = json.load(open(os.path.join(src, "recipe.json")))["sources"][-1]
