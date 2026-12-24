@@ -31,7 +31,7 @@ no peak is missed. A long clip's outline fills in over a second or so after a dr
 marker ochre and the playhead red. Clawd holds the markers apart: it widens with the part in stretch, and in repitch it
 is big for low pitches and small for high ones.
 
-![The timestretch page](../docs/screens/timestretch.png)
+![The timestretch page](../docs/screens/timestretch.gif)
 
 ## How it is made
 

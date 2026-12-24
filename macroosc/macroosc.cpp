@@ -220,7 +220,17 @@ static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
     if (peak > 32767) peak = 32767;
     page.loud += (peak - page.loud) >> (peak > page.loud ? 1 : 3);
     const u32 since = page.begun_at ? ms - page.begun_at : 9999u;
-    const int hop = since < 150u ? 3 : 0, y0 = 84 + hop, middle = y0 + 18;
+    // Each note makes Clawd spring off its crouch and lean the other way, back upright as the note goes on; the braids go
+    // with its head and the bows at their ends follow later.
+    Pose pose, before;
+    pose.left = pose.right = before.left = before.right = NO_ARM;
+    const int up = jump(pose, since, 5, 6, 80, 110), up_before = jump(before, since < 60u ? 9999u : since - 60u, 5, 6, 80, 110);
+    if (since < 700u) {
+        const int far = since < 200u ? slowing(((int)since * 327) >> 8) : 256 - slowing(((int)(since - 200u) * 131) >> 8);
+        lean(pose, begins & 1u ? far : -far, 6);
+    }
+    idle(pose, since, 6);
+    const int y0 = 84 - up, head = y0 - pose.lift, middle = head + 18, ends = 102 - up_before - before.lift;
 
     const int m = model_of(value[MODEL]);
     Hills hills;
@@ -255,20 +265,19 @@ static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
         if (any) op1f_paint_block(canvas, 0, middle - 42 + r * 3, 480, 3, dots.at, 480, 0);
     }
     for (int side = -1; side < 2; side += 2) {                 // a bow at each end
-        const int x = 240 + side * 214, y = middle + 8;
+        const int x = 240 + side * 214, y = ends + 8;
         op1f_paint_box(canvas, x - 15, y - 9, 9, 18, RED);
         op1f_paint_box(canvas, x + 6, y - 9, 9, 18, RED);
         op1f_paint_box(canvas, x - 6, y - 4, 12, 9, RED);
         op1f_paint_box(canvas, x - 1, y - 1, 3, 3, WHITE);
     }
-    Pose pose;
-    pose.left = pose.right = NO_ARM;
     pose.eyes = blink(ms) ? SHUT : since < 500u ? HAPPY : OPEN;
     body(canvas, 204, y0, 6, pose);
-    op1f_paint_box(canvas, 198, middle - 12, 6, 24, RED);
-    op1f_paint_box(canvas, 276, middle - 12, 6, 24, RED);
-    op1f_paint_box(canvas, 180, y0 + 36, 24, 6, ORANGE);
-    op1f_paint_box(canvas, 276, y0 + 36, 24, 6, ORANGE);
+    const int across = pose.sway;
+    op1f_paint_box(canvas, 198 + across, middle - 12 - pose.tilt, 6, 24, RED);
+    op1f_paint_box(canvas, 276 + across, middle - 12 + pose.tilt, 6, 24, RED);
+    op1f_paint_box(canvas, 180 + across, head + 36 - 2 * pose.tilt, 24, 6, ORANGE);
+    op1f_paint_box(canvas, 276 + across, head + 36 + 2 * pose.tilt, 24, 6, ORANGE);
 
     screen::Text count;
     count.put("model ").put(m + 1).put(" of 47");

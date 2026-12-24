@@ -21,7 +21,7 @@ clkn clou prtc qpsk. Macro Osc's [README](machine/README.md) says what each does
 The page shows the model's name, large, over Clawd wearing a braid on each side. Timbre opens the braids, color twists
 them, FM shakes them, drift bends them, bits and rate step them, and they move with the level of the sound.
 
-![The macro osc page](../docs/screens/macroosc.png)
+![The macro osc page](../docs/screens/macroosc.gif)
 
 ## How it is ported
 

@@ -186,25 +186,35 @@ static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
     for (int y = 26; y < 156; y += 8) op1f_paint_box(canvas, 300, y, 1, 4, DIM);
     field.paint(canvas, 156, 26, INKS);
 
-    /* Clawd, with a dab of the brush for each note */
-    const int dab = since < 120u ? 1 : 0, x = 54 + dab * 6, y = 92;
+    /* Clawd lunges at the paper with the brush for each note, quickly there and slower back; the brush's tip goes
+     * furthest. Between notes it looks about. */
+    const int dab = since < 70u ? slowing(((int)since * 936) >> 8) : since < 330u ? 256 - slowing(((int)(since - 70u) * 252) >> 8) : 0;
     Pose pose;
     pose.right = NO_ARM;
-    pose.look = 1;
-    pose.squash = dab * 2;
     pose.eyes = blink(ms) ? SHUT : OPEN;
-    body(canvas, x, y, 6, pose);
-    op1f_paint_box(canvas, x + 72, y + 24, 6, 12, ORANGE);
-    op1f_paint_box(canvas, x + 78, y + 18, 6, 12, ORANGE);
-    for (int i = 0; i < 9; ++i) op1f_paint_box(canvas, x + 72 + i * 4, y + 30 - i * 4, 5, 5, OCHRE);
-    op1f_paint_box(canvas, x + 107, y - 12, 8, 8, GREY);
-    op1f_paint_box(canvas, x + 113, y - 21, 10, 11, LIGHT_BLUE);
-    op1f_paint_box(canvas, x + 119, y - 26, 7, 7, LIGHT_BLUE);
-    op1f_paint_box(canvas, x + 18, y - 9 + dab * 2, 36, 9, DIM);              /* the beret */
-    op1f_paint_box(canvas, x + 12, y - 3 + dab * 2, 48, 4, DIM);
-    op1f_paint_box(canvas, x + 33, y - 12 + dab * 2, 6, 3, DIM);
-    op1f_paint_box(canvas, x + 3, y + 39, 6, 6, BLUE);
-    op1f_paint_box(canvas, x + 54, y + 36, 3, 6, BLUE);
+    pose.gaze_x = 2;
+    if (dab) {
+        lean(pose, dab, 6);
+        pose.sway += (dab * 5) >> 8;
+        pose.lift -= (dab * 7) >> 8;
+    }
+    idle(pose, since > 330u ? since : 0u, 6);
+    body(canvas, 54, 92, 6, pose);
+    const int x = 54 + pose.sway, y = 92 - pose.lift, hand = y + pose.tilt, tip = (dab * 10) >> 8;
+    op1f_paint_box(canvas, x + 72, hand + 24, 6, 12, ORANGE);
+    op1f_paint_box(canvas, x + 78, hand + 18, 6, 12, ORANGE);
+    for (int i = 0; i < 9; ++i) op1f_paint_box(canvas, x + 72 + i * 4 + ((i * tip) >> 4), hand + 30 - i * 4 + ((i * tip) >> 3), 5, 5, OCHRE);
+    const int bx = x + 107 + (tip >> 1), by = hand - 12 + tip;
+    op1f_paint_box(canvas, bx, by, 8, 8, GREY);
+    op1f_paint_box(canvas, bx + 6, by - 9 + (tip >> 1), 10, 11, LIGHT_BLUE);
+    op1f_paint_box(canvas, bx + 12, by - 14 + tip, 7, 7, LIGHT_BLUE);
+    const int hat = pose.tilt >> 1;
+    op1f_paint_box(canvas, x + 18 - hat, y - 9, 36, 9, DIM);                  /* the beret */
+    op1f_paint_box(canvas, x + 12, y - 3 - (pose.tilt > 0 ? pose.tilt : 0), 24, 4, DIM);
+    op1f_paint_box(canvas, x + 36, y - 3 + (pose.tilt < 0 ? pose.tilt : 0), 24, 4, DIM);
+    op1f_paint_box(canvas, x + 33 - hat, y - 12, 6, 3, DIM);
+    op1f_paint_box(canvas, x + 3, y + 39 - pose.tilt, 6, 6, BLUE);
+    op1f_paint_box(canvas, x + 54, y + 36 + pose.tilt, 3, 6, BLUE);
 
     clawd::header(canvas, "blot", value[WAVE] < 330 ? "saw" : value[WAVE] > 32437 ? "square" : "saw to square", shift != 0,
                   (how & (u32)OP1F_SHOWN_OFF) != 0);

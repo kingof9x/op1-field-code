@@ -434,41 +434,55 @@ static int column_of(u32 frame, u32 frames) {
 
 struct Ground { int operator()(int, int y) const { return y > 150 ? 128 : 77; } };
 
-// Clawd holds the two markers apart: `wide` across, `s` a unit, its feet on row 154.
+// Clawd holds the two markers apart: `wide` across, `s` a unit, its feet planted on row 154. It strains now one way and
+// now the other, and leans after the playhead, its eyes ahead of it.
 static void holder(void* canvas, u32 ms, int from, int to, int s, int wide, int playing) {
     using namespace clawd;
-    int middle = (from + to) >> 1;
-    middle = clawd::clamp(middle, LEFT + (wide >> 1), LEFT + COLUMNS - (wide >> 1));
-    const int y = 154 - 10 * s, x = middle - (wide >> 1), hand = y + 4 * s, half = s >> 1;
-    const int pull = (sine(spin(ms, 2963)) + 8192) >> 14;
-    op1f_paint_box(canvas, from - 3, MIDDLE - TALL, 3, hand + 2 * s - MIDDLE + TALL, LIGHT_BLUE);
-    op1f_paint_box(canvas, from - 3, MIDDLE - TALL, 9, 4, LIGHT_BLUE);
-    op1f_paint_box(canvas, to, MIDDLE - TALL, 3, hand + 2 * s - MIDDLE + TALL, LIGHT_OCHRE);
-    op1f_paint_box(canvas, to - 6, MIDDLE - TALL, 9, 4, LIGHT_OCHRE);
-    if (from < x) {
-        op1f_paint_box(canvas, from, hand + pull, x - from, s, ORANGE);
-        op1f_paint_box(canvas, from - 5, hand + pull - half, 7, 2 * s, ORANGE);
-    }
-    if (to > x + wide) {
-        op1f_paint_box(canvas, x + wide, hand - pull, to - x - wide, s, ORANGE);
-        op1f_paint_box(canvas, to - 2, hand - pull - half, 7, 2 * s, ORANGE);
-    }
-    op1f_paint_box(canvas, x, y, wide, 8 * s, ORANGE);
-    for (int q = 1; q < 4; q += 2) {
-        op1f_paint_box(canvas, x + q * s, y + 8 * s, s, 2 * s, ORANGE);
-        op1f_paint_box(canvas, x + wide - (q + 1) * s, y + 8 * s, s, 2 * s, ORANGE);
-    }
-    int look = 0;                                                // its eyes follow the playhead
+    static struct { int from, to; u32 at; } turned;              // the lean under way, -256 to 256
+    const int middle = clawd::clamp((from + to) >> 1, LEFT + (wide >> 1), LEFT + COLUMNS - (wide >> 1));
+    const u32 since = ms - turned.at;
+    const int now = turned.from + (((turned.to - turned.from) * (since < 400u ? slowing((int)(since * 164u) >> 8) : 256)) >> 8);
+    int want = 0;
     if (playing) {
         const int off = (playing - middle) * 4;
-        if (off >= to - from) look = half;
-        else if (off <= from - to) look = -half;
+        want = off >= to - from ? 256 : off <= from - to ? -256 : 0;
+    }
+    if (want != turned.to) {
+        turned.from = now;
+        turned.to = want;
+        turned.at = ms;
+    }
+    Pose pose;
+    lean(pose, now, s);
+    const int half = s >> 1, pull = (sine(spin(ms, 2963)) * 2 + 8192) >> 14, foot = 154;
+    const int x = middle - (wide >> 1) + pose.sway, y = foot - 10 * s - pose.lift, hand = y + 4 * s;
+    const int left = hand + pull - pose.tilt, right = hand - pull + pose.tilt;
+    op1f_paint_box(canvas, from - 3, MIDDLE - TALL, 3, left + 2 * s - MIDDLE + TALL, LIGHT_BLUE);
+    op1f_paint_box(canvas, from - 3, MIDDLE - TALL, 9, 4, LIGHT_BLUE);
+    op1f_paint_box(canvas, to, MIDDLE - TALL, 3, right + 2 * s - MIDDLE + TALL, LIGHT_OCHRE);
+    op1f_paint_box(canvas, to - 6, MIDDLE - TALL, 9, 4, LIGHT_OCHRE);
+    if (from < x) {
+        op1f_paint_box(canvas, from, left, x - from, s, ORANGE);
+        op1f_paint_box(canvas, from - 5, left - half, 7, 2 * s, ORANGE);
+    }
+    if (to > x + wide) {
+        op1f_paint_box(canvas, x + wide, right, to - x - wide, s, ORANGE);
+        op1f_paint_box(canvas, to - 2, right - half, 7, 2 * s, ORANGE);
+    }
+    const int third = (wide * 85) >> 8;
+    op1f_paint_box(canvas, x, y - pose.tilt, third, 8 * s, ORANGE);
+    op1f_paint_box(canvas, x + third, y, wide - 2 * third, 8 * s, ORANGE);
+    op1f_paint_box(canvas, x + wide - third, y + pose.tilt, third, 8 * s, ORANGE);
+    for (int q = 1; q < 4; q += 2) {                             // the feet stay put, the legs reach up to the body
+        const int top = y + 7 * s;
+        op1f_paint_box(canvas, x - pose.sway + q * s, top, s, foot - top, ORANGE);
+        op1f_paint_box(canvas, x - pose.sway + wide - (q + 1) * s, top, s, foot - top, ORANGE);
     }
     const bool shut = blink(ms);
     for (int i = 0; i < 2; ++i) {
-        const int ex = i ? x + wide - 3 * s : x + 2 * s;
-        if (shut) op1f_paint_box(canvas, ex - half, y + 3 * s, 2 * s, half, BLACK);
-        else op1f_paint_box(canvas, ex + look, y + 2 * s, s, 2 * s, BLACK);
+        const int ex = (i ? x + wide - 3 * s : x + 2 * s) + pose.gaze_x, ey = y + (i ? pose.tilt : -pose.tilt);
+        if (shut) op1f_paint_box(canvas, ex - half, ey + 3 * s, 2 * s, half, BLACK);
+        else op1f_paint_box(canvas, ex, ey + 2 * s, s, 2 * s, BLACK);
     }
 }
 
@@ -494,7 +508,8 @@ static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
         centred(canvas, 240, MIDDLE - 7, drop_ticket ? "dropping..." : "no clip", WHITE, 2);
         centred(canvas, 240, 92, "lift a piece of tape, then press drop here", GREY, 1);
         Pose pose;
-        pose.left = pose.right = 2;
+        pose.left = pose.right = drop_ticket ? 2 : 0;
+        if (!drop_ticket) idle(pose, 1500u + (ms & 0xffffffu), 4);
         pose.eyes = drop_ticket ? HAPPY : blink(ms) ? SHUT : OPEN;
         body(canvas, 216, 114, 4, pose);
         tag.put(stretch ? "stretch" : "repitch");

@@ -24,7 +24,7 @@ The page is Clawd in the rain under a smiley umbrella. Each note makes it hop an
 cutoff sets the rings' spacing, reso how many, decay how long they last. Dew thickens the rain, env mod slants it, and
 an accented note strikes lightning.
 
-![The acid rain page](../docs/screens/acidrain.png)
+![The acid rain page](../docs/screens/acidrain.gif)
 
 ## How it is ported
 

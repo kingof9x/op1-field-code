@@ -7,6 +7,12 @@
 #pragma once
 #include "screen.h"
 
+#ifdef _MSC_VER
+#define CLAWD_WORDS __declspec(align(4))
+#else
+#define CLAWD_WORDS __attribute__((aligned(4), unused))        // read as words; a page may do without it
+#endif
+
 namespace clawd {
 typedef unsigned u32;
 typedef unsigned short u16;
@@ -93,7 +99,7 @@ struct Field {
         }
     }
 };
-static Field field __attribute__((aligned(4), unused));
+CLAWD_WORDS static Field field;
 
 // ---------------------------------------------------------------- halftone dots
 
@@ -129,10 +135,12 @@ enum { NO_ARM = -99, NO_LEGS = -2, STAND = -1 };
 
 struct Pose {
     int eyes, left, right;      // an arm: 0 straight out, above 0 raised so many units, below 0 lowered, NO_ARM none
-    int look, squash;           // the eyes' shift in half units; pixels pressed down
+    int sway, lift, tilt;       // pixels: the body to the right of its feet, above them (below 0: crouched), and how
+                                // much further down each third of it stands than the one to its left
+    int gaze_x, gaze_y;         // the eyes' shift in pixels
     int legs;                   // STAND, NO_LEGS, or a walk's angle, 0 to 65535
     int phones;
-    Pose() : eyes(OPEN), left(0), right(0), look(0), squash(0), legs(STAND), phones(0) {}
+    Pose() : eyes(OPEN), left(0), right(0), sway(0), lift(0), tilt(0), gaze_x(0), gaze_y(0), legs(STAND), phones(0) {}
 };
 
 inline void arm(void* canvas, int x, int y, int s, int side, int lift) {
@@ -146,22 +154,32 @@ inline void arm(void* canvas, int x, int y, int s, int side, int lift) {
     op1f_paint_box(canvas, side < 0 ? out : out + s, y + (4 - lift) * s, s, 2 * s + (lift > 0 ? (lift * s) >> 1 : 0), ORANGE);
 }
 
-// Clawd: a body of 12 x 8 units, its top-left at (x, y), `s` (even) pixels a unit; two units of leg below, two of arm beside.
+// Clawd: a body of 12 x 8 units, its top-left at (x, y), `s` (even) pixels a unit; two units of leg below, two of arm
+// beside. The feet stay where they are while the body sways, leans and crouches over them: the legs make up for it.
 inline void body(void* canvas, int x, int y, int s, const Pose& pose) {
-    const int h = s >> 1, tall = 8 * s - pose.squash;
-    y += pose.squash;
+    const int h = s >> 1, foot = y + 10 * s;
     static const signed char LEG[4] = {1, 3, 8, 10};
+    const int left_x = x;
+    x += pose.sway;
+    y -= pose.lift;
     if (pose.legs != NO_LEGS)
         for (int i = 0; i < 4; ++i) {
             int up = pose.legs < 0 ? 0 : (sine(pose.legs + (i & 1) * 32768) * s) >> 14;
             if (up < 0) up = 0;
-            op1f_paint_box(canvas, x + LEG[i] * s, y + tall, s, 2 * s - up, ORANGE);
+            const int from = y + 7 * s, tall = foot - up - from, half = tall >> 1;
+            if (pose.sway) {                                     // slanted, in two pieces
+                op1f_paint_box(canvas, x + LEG[i] * s, from, s, half, ORANGE);
+                op1f_paint_box(canvas, left_x + (pose.sway >> 1) + LEG[i] * s, from + half, s, tall - half, ORANGE);
+            } else op1f_paint_box(canvas, x + LEG[i] * s, from, s, tall, ORANGE);
         }
-    op1f_paint_box(canvas, x, y, 12 * s, tall, ORANGE);
-    arm(canvas, x, y, s, -1, pose.left);
-    arm(canvas, x, y, s, 1, pose.right);
-    const int ey = y + 2 * s - (pose.squash >> 1);
+    if (pose.tilt)
+        for (int i = 0; i < 3; ++i) op1f_paint_box(canvas, x + 4 * s * i, y + (i - 1) * pose.tilt, 4 * s, 8 * s, ORANGE);
+    else op1f_paint_box(canvas, x, y, 12 * s, 8 * s, ORANGE);
+    arm(canvas, x, y - pose.tilt, s, -1, pose.left);
+    arm(canvas, x, y + pose.tilt, s, 1, pose.right);
+    const int eyes_y = y + 2 * s + pose.gaze_y;
     if (pose.eyes == SHADES) {
+        const int ey = eyes_y;
         op1f_paint_box(canvas, x + h, ey - h, 11 * s, h, BLACK);
         for (int i = 0; i < 2; ++i) {
             const int ex = x + s + i * 6 * s;
@@ -170,7 +188,7 @@ inline void body(void* canvas, int x, int y, int s, const Pose& pose) {
         }
     } else {
         for (int i = 0; i < 2; ++i) {
-            const int ex = x + (i ? 9 : 2) * s + pose.look * h;
+            const int ex = x + (i ? 9 : 2) * s + pose.gaze_x, ey = eyes_y + (i ? pose.tilt : -pose.tilt);
             if (pose.eyes == SHUT) op1f_paint_box(canvas, ex - h, ey + s, 2 * s, h, BLACK);
             else if (pose.eyes == HAPPY) {
                 op1f_paint_box(canvas, ex - s, ey + h, s, h, BLACK);
@@ -189,11 +207,74 @@ inline void body(void* canvas, int x, int y, int s, const Pose& pose) {
         op1f_paint_box(canvas, x + 2 * s, y - 2 * s, 8 * s, h, GREY);
         for (int i = 0; i < 2; ++i) {
             op1f_paint_box(canvas, x + (i ? 10 : 1) * s, y - s - h, s, h, GREY);
-            op1f_paint_box(canvas, x + (i ? 11 : 0) * s, y - s, s, s, GREY);
-            op1f_paint_box(canvas, i ? x + 12 * s : x - s, y + h, s, 3 * s, BLUE);
-            op1f_paint_box(canvas, i ? x + 13 * s : x - s - h, y + s, h, 2 * s, LIGHT_BLUE);
+            const int cup = y + (i ? pose.tilt : -pose.tilt);
+            op1f_paint_box(canvas, x + (i ? 11 : 0) * s, y - s, s, s + (cup > y ? cup - y : 0), GREY);
+            op1f_paint_box(canvas, i ? x + 12 * s : x - s, cup + h, s, 3 * s, BLUE);
+            op1f_paint_box(canvas, i ? x + 13 * s : x - s - h, cup + s, h, 2 * s, LIGHT_BLUE);
         }
     }
+}
+
+// ---------------------------------------------------------------- how Clawd moves
+
+// The timings are those of Anthropic's own mascot animations, as Wale-Durojaye Ayotomiwa measured them ("Reverse-
+// Engineering Claude AI's Mascot Animations with SVG and GSAP", Codrops, 2026): a lean settles in 0.4 s with the eyes
+// ahead of the body and the feet planted; a jump crouches first, rises slowing down and falls speeding up; a landing
+// gives for 50 ms; walking legs take turns, 0.1 s up and 0.1 s down.
+inline int slowing(int t) { return 256 - (((256 - t) * (256 - t)) >> 8); }     // 0 to 256 in, 0 to 256 out
+inline int speeding(int t) { return (t * t * t) >> 16; }
+enum { WALK = 83886 };                                    // a walk's rate for spin(): 0.2 s for both pairs of legs
+
+// Leans by `v`, -256 (left) to 256 (right): up on its legs, tilted, the eyes further along than the body.
+inline void lean(Pose& pose, int v, int s) {
+    const int far = v < 0 ? -v : v;
+    pose.sway += (v * s * 7 + 2048) >> 12;
+    pose.lift += (far * s * 11 + 2048) >> 12;
+    pose.tilt += (v * s + 384) >> 9;
+    pose.gaze_x += (v * s + 256) >> 9;
+}
+
+// A jump `high` pixels up, `age` ms after what set it off: answers how far off the ground it is now. `rise` and `fall`
+// in ms. The crouch before it is short, so that it still lands on the beat it answers.
+enum { CROUCH = 50, GIVE = 50, SETTLE = 80 };
+inline int jump(Pose& pose, u32 age, int high, int s, u32 rise, u32 fall) {
+    const bool arms = pose.left != NO_ARM;
+    if (age < (u32)CROUCH) {
+        pose.lift -= (s * slowing((int)age * 5)) >> 8;
+        return 0;
+    }
+    age -= (u32)CROUCH;
+    if (age < rise) {
+        const int t = (int)udiv(age << 8, rise);
+        pose.lift += (s >> 1) - ((s * t) >> 9);           // the legs still trail
+        if (arms) pose.left = pose.right = 2;
+        return (high * slowing(t)) >> 8;
+    }
+    age -= rise;
+    if (age < fall) {
+        if (arms) pose.left = pose.right = 2;
+        return (high * (256 - speeding((int)udiv(age << 8, fall)))) >> 8;
+    }
+    age -= fall;
+    if (age < (u32)GIVE) pose.lift -= (s * slowing((int)age * 5) * 3) >> 10;
+    else if (age < (u32)(GIVE + SETTLE)) pose.lift -= (s * (256 - slowing((int)(age - (u32)GIVE) * 3)) * 3) >> 10;
+    return 0;
+}
+
+// Nothing has happened for `quiet` ms: after a moment Clawd looks about, leaning left, then right and down, then up
+// again with a glance aside, every eight seconds.
+inline void idle(Pose& pose, u32 quiet, int s) {
+    if (quiet < 1500u) return;
+    const int t = (int)((quiet - 1500u) & 8191u);
+    int v = 0, down = 0;
+    if (t < 400) v = -slowing((t * 164) >> 8);
+    else if (t < 1900) v = -256;
+    else if (t < 2300) { down = slowing(((t - 1900) * 164) >> 8); v = 2 * down - 256; }
+    else if (t < 3500) v = down = 256;
+    else if (t < 3700) v = down = 256 - slowing(((t - 3500) * 327) >> 8);
+    else if (t > 4600 && t < 6100) pose.gaze_x += s >> 1;
+    lean(pose, v, s);
+    pose.gaze_y += (down * s) >> 8;
 }
 
 // ---------------------------------------------------------------- the page's furniture

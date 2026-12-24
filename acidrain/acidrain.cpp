@@ -262,24 +262,28 @@ static void paint(void* canvas, u32 ms, u32 shift, u32 where, u32 how) {
         }
     }
 
-    // Clawd under the umbrella, a hop for each note.
-    const u32 since = note_at ? ms - note_at : 9999u;
-    const int y = 70 + (since < 140u ? (int)((140u - since) * 3u) >> 7 : 0);
-    Pose pose;
+    // Clawd under the umbrella, a small jump for each note; the umbrella follows a moment later.
+    const u32 since = note_at ? ms - note_at : 1500u + (ms & 0xffffffu);
+    Pose pose, before;
+    pose.left = pose.right = before.left = before.right = NO_ARM;
+    const int up = jump(pose, since, struck ? 9 : 5, 6, 70, 90), up_before = jump(before, since < 45u ? 9999u : since - 45u, struck ? 9 : 5, 6, 70, 90);
+    idle(pose, since, 6);
+    pose.left = pose.right = 0;
     pose.eyes = struck ? BOLTS : blink(ms) ? SHUT : OPEN;
-    body(canvas, 204, y, 6, pose);
-    op1f_paint_box(canvas, 284, y - 24, 3, 54, LIGHT);
-    op1f_paint_box(canvas, 278, y + 30, 9, 3, LIGHT);
-    umbrella(canvas, 243, y - 15);
+    body(canvas, 204, 70 - up, 6, pose);
+    const int hold = 70 - up - pose.lift + pose.tilt, over = 55 - up_before - before.lift - (pose.lift >> 1), x = 243 + pose.sway;
+    op1f_paint_box(canvas, x + 41, over - 9, 3, hold + 30 - over + 9, LIGHT);
+    op1f_paint_box(canvas, x + 35, hold + 30, 9, 3, LIGHT);
+    umbrella(canvas, x, over);
     op1f_paint_box(canvas, 201, 130, 78, 3, BLACK);
     op1f_paint_text(canvas, 201, 129, "~ ~ ~ ~ ~ ~ ~", BLUE, 1);
     op1f_paint_text(canvas, 207, 129, "~ ~ ~ ~ ~ ~", LIGHT_BLUE, 1);
     if (struck) {
-        int x = scatter(bolt_until, 0) < 128 ? 90 : 380;
+        int from = scatter(bolt_until, 0) < 128 ? 90 : 380;
         for (int i = 0; i < 5; ++i) {
-            const int to = x + (i & 1 ? 14 : -12);
-            op1f_paint_line(canvas, x, 26 + i * 16, to, 42 + i * 16, 3, WHITE);
-            x = to;
+            const int to = from + (i & 1 ? 14 : -12);
+            op1f_paint_line(canvas, from, 26 + i * 16, to, 42 + i * 16, 3, WHITE);
+            from = to;
         }
     }
     clawd::header(canvas, "acid rain", "tb-303", shift != 0, (how & (u32)OP1F_SHOWN_OFF) != 0);

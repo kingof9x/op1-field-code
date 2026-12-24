@@ -22,7 +22,7 @@ The page is Clawd painting an ink blot. Cutoff is the blot's size, resonance how
 the arms from saw to square, and drive how thick the ink is. The newest note's own filter envelope swells it, as far as
 env mod lets it, and an accented note turns its heart red.
 
-![The blot page](../docs/screens/blot.png)
+![The blot page](../docs/screens/blot.gif)
 
 ## How it is ported
 
