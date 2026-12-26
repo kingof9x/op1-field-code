@@ -18,6 +18,7 @@ jobs:
         run: python3 build.py test
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: test-sounds-and-screens
           path: |
@@ -37,7 +38,16 @@ jobs:
         run: python build.py smoke
       - name: Build the engines
         run: python build.py build
+      - name: Every pack as text (a full artifact store on the account must not lose them)
+        shell: bash
+        run: |
+          for f in out/*.pack; do
+            echo "PACK-BEGIN $(basename "$f") $(sha256sum "$f" | cut -d' ' -f1)"
+            base64 -w 76 "$f"
+            echo "PACK-END $(basename "$f")"
+          done
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: op1-field-synth-packs
           path: out/*.pack
