@@ -38,13 +38,13 @@ jobs:
         run: python build.py smoke
       - name: Build the engines
         run: python build.py build
-      - name: The effect packs as text (a full artifact store on the account must not lose them)
+      - name: Every pack as text (a full artifact store on the account must not lose them)
         shell: bash
         run: |
-          for f in out/syncdelay.pack out/tapeecho.pack out/spew.pack; do
-            echo "PACK-BEGIN $(basename $f) $(sha256sum $f | cut -d' ' -f1)"
-            base64 -w 76 $f
-            echo "PACK-END $(basename $f)"
+          for f in out/*.pack; do
+            echo "PACK-BEGIN $(basename "$f") $(sha256sum "$f" | cut -d' ' -f1)"
+            base64 -w 76 "$f"
+            echo "PACK-END $(basename "$f")"
           done
       - uses: actions/upload-artifact@v4
         continue-on-error: true
